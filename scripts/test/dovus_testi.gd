@@ -53,8 +53,11 @@ func _initialize() -> void:
 	s._gogu_ac()
 	d(s.hud.serit.acilan == 1, "sonra ay")
 	s._gogu_ac()
+	d(v.gok_acilan == 2, "sonra takımyıldız")
 	s._gogu_ac()
-	d(s.hud.serit.acilan == 2, "sonra takımyıldız")
+	s._gogu_ac()
+	d(v.gok_acilan == 3, "en son yazgı sözü")
+	v.gok_acilan = 0  # aşağıdaki sayılar güçsüz
 	kam = s.kam
 	s.oda_yoneticisi.set_physics_process(false)
 	for e in get_nodes_in_group("dusmanlar"):
@@ -108,5 +111,78 @@ func _initialize() -> void:
 	d(k.hamlede_mi(), "hafif vuruş hamleyi bozmaz")
 	k.darbe_hissi(Vector2.RIGHT, true)
 	d(not k.hamlede_mi(), "ağır vuruş hamleyi bozar")
+	print("== Ay ve takımyıldız güçleri")
+	k.set_physics_process(false)
+	k.azami_can = 500
+	k.can = 500
+	v.gok_acilan = 3
+	v.aktif_takimyildiz = ""
+	v.secilen_ay_evresi = 0
+	kam._kombo_kalan = 0.0
+	kam._pusu_kalan = 0.0
+	var duz := await vur(k, Vector2(28, 0))
+	kam._kombo_kalan = 0.0
+	kam._pusu_kalan = 1.0
+	var iki := await vur(k, Vector2(28, 0))
+	d(absi(iki - duz * 2) <= 1 and iki > duz, "Yeni Ay: atılmadan sonraki ilk vuruş iki kat")
+	kam._kombo_kalan = 0.0
+	d(await vur(k, Vector2(28, 0)) == duz, "ikincisi olağan")
+	var yavas := kam.zemin_hizi(Vector2(100, 0), 0.016).x
+	v.secilen_ay_evresi = 1
+	d(is_equal_approx(kam.zemin_hizi(Vector2(100, 0), 0.016).x, yavas * 1.1), "Hilal: yürüyüş hızlı")
+	v.secilen_ay_evresi = 2
+	v.set_hp(v.azami_can)
+	kam._dokunulmaz_kalan = 0.0
+	kam._hasar_kesri = 0.0
+	kam.kesirli_hasar_al(1.2)
+	d(v.can == v.azami_can, "İlk Dördün: 1,2'lik darbe 1'in altına indi")
+	v.secilen_ay_evresi = 3
+	var kritik := 0
+	for i in 120:
+		k.can = 500
+		k._dokunulmaz_kalan = 0.0
+		k.global_position = kam.global_position + Vector2(28, 0)
+		kam._kombo = 1
+		kam._kargi_yonu = Vector2.RIGHT
+		kam._vurusu_uygula()
+		kritik += int(500 - k.can == iki)
+	d(kritik in range(6, 34), "Dolunay: 120 vuruşta %d kritik" % kritik)
+	v.secilen_ay_evresi = 1
+	k.set_physics_process(true)
+	k.global_position = kam.global_position + Vector2(300, 0)
+	k.can = 500
+	k.yak(3, 2)
+	d(k.yaniyor_mu(), "yaratık yanıyor")
+	await bekle(2.2)
+	d(k.can == 494 and not k.yaniyor_mu(), "üç kez yandı, söndü (%d)" % k.can)
+	k.azami_can = 60
+	k.can = 1
+	k.yak(1, 2)
+	await bekle(0.8)
+	d(not is_instance_valid(k) or k.olu, "ateş öldürebiliyor")
+	for ad in ["Merküt", "Ülker", "Üç Maral"]:
+		v.aktif_takimyildiz = ad
+		var y: EnemyBase = s.oda_yoneticisi._dusman_dogur("kormos", kam.global_position)
+		y.set_physics_process(false)
+		y.azami_can = 140
+		var oldu := false
+		for i in 80:
+			y.can = 140
+			y._dokunulmaz_kalan = 0.0
+			y.global_position = kam.global_position + Vector2(28, 0)
+			kam._kargi_yonu = Vector2.RIGHT
+			kam._vurusu_uygula()
+			oldu = oldu or (y.yaniyor_mu() if ad == "Merküt" else y.sersem_mi() and y.has_node("BuzKalibi"))
+		if ad == "Üç Maral":
+			kam._atilma_bekleme = 0.9
+			y.can = 1
+			y._dokunulmaz_kalan = 0.0
+			kam._vurusu_uygula()
+			d(y.olu and kam.atilma_hazirligi() >= 1.0 and not oldu, "Üç Maral: öldürünce atılma doldu")
+		else:
+			d(oldu and (y.yaniyor_mu() != y.sersem_mi()), "%s: %s" % [ad, "yakıyor" if ad == "Merküt" else "donduruyor"])
+		y.queue_free()
+		await bekle(0.1)
+	d(GokGucleri.satirlar(v, s.yazgi_karti.MENU.AY_EVRELERI).size() == 2, "duraklatma ekranında iki satır")
 	print("HATA: ", hata)
 	quit(1 if hata > 0 else 0)

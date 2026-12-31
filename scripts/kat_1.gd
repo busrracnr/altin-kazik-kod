@@ -283,18 +283,23 @@ func _on_oda_temizlendi(_sira: int) -> void:
 
 
 ## Yolculuğun başında yalnız yılın hayvanı görünür. Temizlenen ilk savaş odası ay evresini, ikincisi
-## takımyıldızı ve yazgı sözünü açar: hepsi baştan anlatılmaz.
+## takımyıldızı, üçüncüsü yazgı sözünü açar. Ay ve takımyıldızın gücü o anda başlar (GokGucleri).
 func _gogu_ac() -> void:
 	var veri := _oyun_verisi()
-	if veri == null or not veri.yazgi_secildi or int(veri.secilen_takvim_yili) < 0 or veri.gok_acilan >= 2:
+	if veri == null or not veri.yazgi_secildi or int(veri.secilen_takvim_yili) < 0 or veri.gok_acilan >= 3:
 		return
 	veri.gok_acilan += 1
 	hud.serit.ac(veri.gok_acilan)
-	if veri.gok_acilan == 1:
-		var ay: Dictionary = YazgiKarti.MENU.AY_EVRELERI[clampi(int(veri.secilen_ay_evresi), 0, 3)]
-		hud.gok_karti.goster(ay["ad"], "Bulutlar açıldı, ay göründü.", Color(0.8, 0.88, 1.0), 3.4, GokSeridi.ay_karesi(veri.secilen_ay_evresi) if int(veri.secilen_ay_evresi) > 0 else null)
-	else:
-		hud.gok_karti.goster(str(veri.aktif_takimyildiz), str(veri.yazgi_sozu), Color(0.72, 0.85, 1.0), 4.4)
+	match int(veri.gok_acilan):
+		1:
+			var a := GokGucleri.ay(veri)
+			hud.gok_karti.goster(YazgiKarti.MENU.AY_EVRELERI[a]["ad"], GokGucleri.AY_METNI[a], Color(0.8, 0.88, 1.0), 5.0, GokSeridi.ay_karesi(a) if a > 0 else null)
+		2:
+			var y := GokGucleri.yildiz(veri)
+			hud.gok_karti.goster(y, GokGucleri.YILDIZ_METNI.get(y, ""), Color(0.72, 0.85, 1.0), 5.0)
+		3:
+			if str(veri.yazgi_sozu) != "":
+				hud.gok_karti.goster("Yazgı sözü", str(veri.yazgi_sozu), Color(0.95, 0.85, 0.6), 5.0)
 
 
 func _on_secim_istendi(tip: int) -> void:

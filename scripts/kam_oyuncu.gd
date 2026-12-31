@@ -84,6 +84,8 @@ var _icinden_gecilen: Array[Node] = []
 ## İsabet anında kamın ve düşmanın kısacık donması (sn).
 var _donma := 0.0
 var _sarsinti := 0.0
+## Yeni Ay: atıldıktan sonra ilk vuruşun iki kat vurduğu süre.
+var _pusu_kalan := 0.0
 ## Sarı Albıs büyüsü: kalan süre boyunca yön girdisi ters.
 var _ters_kalan := 0.0
 ## Kızıl Albıs yakalaması: kalan süre boyunca kam yürüyemez.
@@ -238,6 +240,8 @@ func zemin_hizi(istenen: Vector2, delta: float) -> Vector2:
 	if _donma > 0.0:
 		return Vector2.ZERO
 	istenen *= zemin_carpani
+	if savas_acik and GokGucleri.ay(_oyun_verisi()) == GokGucleri.Ay.HILAL:
+		istenen *= GokGucleri.HILAL_HIZI
 	if vuruyor_mu():
 		istenen *= 0.45  # vururken ayağı yere basar
 	return istenen if kaygan_ivme <= 0.0 else velocity.move_toward(istenen, kaygan_ivme * delta)
@@ -373,20 +377,27 @@ func _vurusu_uygula() -> int:
 	if olu:
 		return 0
 	var agir := bitiris_mi()
+	var veri := _oyun_verisi()
+	var pusu := _pusu_kalan > 0.0 and GokGucleri.ay(veri) == GokGucleri.Ay.YENI
 	if get_parent() != null:
 		KargiIzi.cikar(get_parent(), position + Vector2(0.0, _olcu().y - _boy() * 0.38), _kargi_yonu, _kargi_erimi(), agir)
 	var isabet := 0
 	for d in get_tree().get_nodes_in_group("dusmanlar"):
 		if d is Dusman and not d.olu and kargi_deger_mi(d, d.vurulma_payi() if d is EnemyBase else 0.0):
 			var once: int = d.can
-			d.hasar_al(maxi(roundi(hasar_hesapla(d) * KOMBO_HASARI[_kombo - 1]), 1), global_position)
+			var kritik := pusu or (GokGucleri.ay(veri) == GokGucleri.Ay.DOLUNAY and randf() < GokGucleri.KRITIK_IHTIMALI)
+			d.hasar_al(maxi(roundi(hasar_hesapla(d) * KOMBO_HASARI[_kombo - 1] * (GokGucleri.KRITIK_CARPANI if kritik else 1.0)), 1), global_position)
+			if d.can < once:
+				_yildiz_gucu(d, veri)
 			d.darbe_hissi(_kargi_yonu, agir)
 			_vurus_efekti_cikar(d)
 			if d.can < once and get_parent() != null:
 				var boy: float = d.gorunen_boy() if d.has_method("gorunen_boy") else 30.0
-				HasarYazisi.cikar(get_parent(), d.position + Vector2(0, -boy * 0.8), once - d.can, agir, signf(_kargi_yonu.x))
+				HasarYazisi.cikar(get_parent(), d.position + Vector2(0, -boy * 0.8), once - d.can, agir or kritik, signf(_kargi_yonu.x), Color(1.0, 0.45, 0.35) if kritik else Color.TRANSPARENT, "!" if kritik else "")
 			isabet += 1
 			if d.olu:
+				if GokGucleri.yildiz(veri) == "Üç Maral":
+					_atilma_bekleme = 0.0
 				dusman_oldurdu.emit(d)
 	for t in get_tree().get_nodes_in_group("tarafsizlar"):
 		if t is Node2D and t.has_method("kamdan_darbe") and kargi_deger_mi(t, 4.0):
@@ -398,11 +409,24 @@ func _vurusu_uygula() -> int:
 			_vurus_efekti_cikar(c)
 			isabet += 1
 	if isabet > 0:
+		_pusu_kalan = 0.0
 		Ses.cal("isabet", 0.8 if agir else 1.0)
 		_donma = 0.1 if agir else 0.05
 		sarsil(5.0 if agir else 2.0)
 		vurus_isabet_etti.emit(isabet)
 	return isabet
+
+
+## Takımyıldızın vuruşa kattığı güç: Merküt yakar, Ülker dondurur (boss donmaz).
+func _yildiz_gucu(d: Dusman, veri: Node) -> void:
+	match GokGucleri.yildiz(veri):
+		"Merküt":
+			if randf() < GokGucleri.YAKMA_IHTIMALI:
+				d.yak(GokGucleri.yanma_adedi(veri), maxi(roundi(vurus_hasari * 0.34), 1))
+		"Ülker":
+			if d is EnemyBase and not d.olu and d.azami_can < Dusman.DEV_CANI and randf() < GokGucleri.DONMA_IHTIMALI:
+				d.sersemlet(GokGucleri.DONMA_SURESI)
+				BuzKalibi.ekle(d, GokGucleri.DONMA_SURESI)
 
 
 # ---------------------------------------------------------------- yön, atılma, vuruş hissi
@@ -478,6 +502,7 @@ func atil() -> bool:
 	_atilma_kalan = ATILMA_SURESI
 	_atilma_bekleme = ATILMA_BEKLEME
 	_kacinma_kalan = KACINMA_SURESI
+	_pusu_kalan = GokGucleri.PUSU_SURESI
 	_dokunulmaz_kalan = maxf(_dokunulmaz_kalan, KACINMA_SURESI)
 	_hayalet_kalan = 0.0
 	# Başlamış vuruş yarıda kesilir.
@@ -507,7 +532,9 @@ func atilma_hazirligi() -> float:
 
 
 func _atilmayi_isle(delta: float) -> void:
-	_atilma_bekleme = maxf(_atilma_bekleme - delta, 0.0)
+	var hilal := GokGucleri.ay(_oyun_verisi()) == GokGucleri.Ay.HILAL
+	_atilma_bekleme = maxf(_atilma_bekleme - (delta / GokGucleri.HILAL_ATILMA if hilal else delta), 0.0)
+	_pusu_kalan = maxf(_pusu_kalan - delta, 0.0)
 	_kacinma_kalan = maxf(_kacinma_kalan - delta, 0.0)
 	_kombo_kalan = maxf(_kombo_kalan - delta, 0.0)
 	if _atilma_kalan > 0.0:
@@ -618,6 +645,8 @@ func hasar_al(miktar: int, kaynak = null) -> void:
 func kesirli_hasar_al(miktar: float, kaynak = null) -> void:
 	if olu or miktar <= 0.0 or _dokunulmaz_kalan > 0.0:
 		return
+	if GokGucleri.ay(_oyun_verisi()) == GokGucleri.Ay.DORDUN:
+		miktar *= GokGucleri.DORDUN_HASARI
 	var toplam := _hasar_kesri + miktar
 	var tam := floori(toplam + 0.001)
 	_hasar_kesri = maxf(toplam - tam, 0.0)

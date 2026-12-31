@@ -43,6 +43,12 @@ var _geri_itilme := Vector2.ZERO
 var _dokunulmaz_kalan := 0.0
 ## İsabet anındaki kısa donma (sn).
 var _donma := 0.0
+## Yanma (Merküt): kalan tik, tikin hasarı ve sıradaki tike kalan süre.
+const YANMA_ARALIGI := 0.6
+var _yanma_tik := 0
+var _yanma_hasari := 1
+var _yanma_kalan := 0.0
+var _yanma_efekti: SayfaEfekti
 
 
 func _ready() -> void:
@@ -57,6 +63,9 @@ func _physics_process(delta: float) -> void:
 	if olu:
 		return
 	_dokunulmaz_kalan = maxf(_dokunulmaz_kalan - delta, 0.0)
+	_yanmayi_isle(delta)
+	if olu:
+		return
 	if _donma > 0.0:
 		_donma -= delta
 		return
@@ -87,6 +96,50 @@ func hasar_al(miktar: int, kaynak_konumu: Vector2) -> void:
 	_hasar_alindiginda(miktar, kaynak_konumu)
 	if can == 0:
 		_ol()
+
+
+## Tutuşturur ya da ateşi tazeler. Ateş geri itmez, hamleyi bozmaz; bossu tek başına öldürmez.
+func yak(tik: int, hasar: int) -> void:
+	if olu:
+		return
+	_yanma_tik = maxi(_yanma_tik, tik)
+	_yanma_hasari = maxi(hasar, 1)
+	if _yanma_efekti == null or not is_instance_valid(_yanma_efekti):
+		_yanma_kalan = YANMA_ARALIGI
+		var boy: float = call("gorunen_boy") if has_method("gorunen_boy") else 28.0
+		_yanma_efekti = SayfaEfekti.dongu(self, SayfaEfekti.YANMA, Vector2(0, 1), boy * 0.8, SayfaEfekti.Hiza.AYAK, true, 1)
+
+
+func yaniyor_mu() -> bool:
+	return _yanma_tik > 0
+
+
+func _yanmayi_isle(delta: float) -> void:
+	if _yanma_tik <= 0:
+		return
+	_yanma_kalan -= delta
+	if _yanma_kalan > 0.0:
+		return
+	_yanma_kalan = YANMA_ARALIGI
+	_yanma_tik -= 1
+	var once := can
+	can = maxi(can - _yanma_hasari, 1 if azami_can >= DEV_CANI else 0)
+	if can < once:
+		hasar_aldi.emit(once - can, can)
+		_yanip_son()
+		if get_parent() != null:
+			HasarYazisi.cikar(get_parent(), position + Vector2(8, -30), once - can, false, 0.5, Color(1.0, 0.6, 0.25))
+	if _yanma_tik <= 0 or can == 0:
+		_atesi_sondur()
+	if can == 0:
+		_ol()
+
+
+func _atesi_sondur() -> void:
+	_yanma_tik = 0
+	if _yanma_efekti != null and is_instance_valid(_yanma_efekti):
+		_yanma_efekti.bitir()
+	_yanma_efekti = null
 
 
 ## Kargı değdiği an: kısa donma, bitirişte daha uzağa savrulma. EnemyBase görseli de ezer.

@@ -18,6 +18,7 @@ var _ayar: VBoxContainer
 var _cikis: Button
 var _boy_satiri: Control
 var _tuslar: Label
+var _guc: Label
 
 
 func _ready() -> void:
@@ -50,6 +51,8 @@ func ac() -> void:
 		return
 	get_tree().paused = true
 	_cikis.text = _sahne_bilgisi()[0]
+	_guc.text = "\n".join(GokGucleri.satirlar(get_node_or_null("/root/OyunVerisi"), YazgiKarti.MENU.AY_EVRELERI))
+	_guc.visible = _guc.text != ""
 	_sayfa(false)
 	visible = true
 
@@ -125,7 +128,7 @@ func _paneli_kur() -> void:
 	orta.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(orta)
 	var kutu := PanelContainer.new()
-	kutu.custom_minimum_size = Vector2(220, 0)
+	kutu.custom_minimum_size = Vector2(240, 0)
 	kutu.add_theme_stylebox_override("panel", SecimPaneli.panel_stili())
 	orta.add_child(kutu)
 	_ana = _dikey(kutu)
@@ -134,6 +137,10 @@ func _paneli_kur() -> void:
 	_ana.add_child(_buton("Ayarlar", _sayfa.bind(true)))
 	_cikis = _buton("Oba'ya Dön", _cik)
 	_ana.add_child(_cikis)
+	_guc = _yazi("", 9, Color(0.78, 0.88, 1.0))
+	_guc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_guc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ana.add_child(_guc)
 	_tuslar = _yazi("Yürü  WASD / Oklar\nVur  Boşluk / Sol tık\nAtıl  Shift / Sağ tık\nEtkileşim  E      Eşyalar  I", 9, Color(0.85, 0.82, 0.76))
 	_tuslar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ana.add_child(_tuslar)

@@ -15,7 +15,7 @@ config/description="Türk mitolojisi ve gökbilimden esinlenen 2D pixel art rogu
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/quit_on_go_back=false
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 
 [autoload]
 

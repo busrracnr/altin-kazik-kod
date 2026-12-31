@@ -70,10 +70,10 @@ var _kader_rehberi_paneli: PanelContainer
 var _giris_hikayesi_katmani: CanvasLayer
 
 const AY_EVRELERI: Array[Dictionary] = [
-	{"ad": "Yeni Ay", "etki": "Gizlilik ve içsel sezgi güçlenir (Ay kolu %0 temel)."},
-	{"ad": "Hilal", "etki": "Çeviklik ve keşif ruhu artar (Ay kolu +%15)."},
-	{"ad": "İlk Dördün", "etki": "Dayanıklılık ve irade yükselir (Ay kolu +%25)."},
-	{"ad": "Dolunay", "etki": "Kamlık enerjisi ve bilgelik doruğa çıkar (Ay kolu +%40)."}
+	{"ad": "Yeni Ay", "etki": "Atıldıktan hemen sonraki ilk vuruşun iki kat vurur."},
+	{"ad": "Hilal", "etki": "Yürüyüşün %10 hızlanır, atılman daha çabuk dolar."},
+	{"ad": "İlk Dördün", "etki": "Düşman darbeleri %20 hafifler."},
+	{"ad": "Dolunay", "etki": "Vuruşların %15 ihtimalle iki kat vurur."}
 ]
 
 const TAKVIM_HAYVANLARI: Array[Dictionary] = [
@@ -96,19 +96,19 @@ const TAKIMYILDIZ_IHTIMALLERI: Array[Dictionary] = [
 		"id": "merkut",
 		"ad": "Merküt",
 		"kollar": "Komşu Kollar: Gün + Ay",
-		"etki": "Tam Güçte (Bu Run): Kanatları Ay ve Güneş olan kuş; Ay evresi yükseldikçe yanma hasarı artar. (Ülker ve Üç Maral yarı güçte kalır.)"
+		"etki": "Vuruşların %25 ihtimalle düşmanı yakar. Ay büyüdükçe daha uzun yanar."
 	},
 	{
 		"id": "ulker",
 		"ad": "Ülker",
 		"kollar": "Komşu Kollar: Ay + Yıldız",
-		"etki": "Tam Güçte (Bu Run): Saldırılar %15 ihtimalle düşmanı dondurur. (Merküt ve Üç Maral yarı güçte kalır.)"
+		"etki": "Vuruşların %15 ihtimalle düşmanı dondurur."
 	},
 	{
 		"id": "uc_maral",
 		"ad": "Üç Maral",
 		"kollar": "Komşu Kollar: Yıldız + Gün",
-		"etki": "Tam Güçte (Bu Run): Düşman öldürmek atılmanı (dash) yeniler. (Merküt ve Ülker yarı güçte kalır.)"
+		"etki": "Düşman öldürünce atılman hemen dolar."
 	}
 ]
 

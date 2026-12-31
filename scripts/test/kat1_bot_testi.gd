@@ -39,6 +39,10 @@ func _initialize() -> void:
 	if a.size() > 2 and int(a[2]) >= 0:
 		v.yazgi_secildi = true
 		v.secilen_takvim_yili = int(a[2])
+		if OS.has_environment("BOT_YILDIZ"):  # ör. "Ülker,3": takımyıldız, ay evresi
+			var g := OS.get_environment("BOT_YILDIZ").split(",")
+			v.aktif_takimyildiz = g[0]
+			v.secilen_ay_evresi = int(g[1])
 	change_scene_to_file("res://scenes/kat_1.tscn")
 	await create_timer(0.8).timeout
 	s = current_scene
