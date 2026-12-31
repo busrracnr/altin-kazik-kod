@@ -132,7 +132,7 @@ func _keci(kam: Node2D, delta: float) -> void:
 	if _hucum_kalan > 0.0:
 		_hucum_kalan -= delta
 		velocity = _hucum_yonu * 240.0
-		temas_saldirisi(kam, keci_hasari, temas_mesafesi + 4.0)
+		temas_saldirisi(kam, keci_hasari, temas_mesafesi + 4.0, true)
 		return
 	if _hucum_hazirlik > 0.0:
 		velocity = Vector2.ZERO

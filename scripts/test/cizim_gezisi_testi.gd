@@ -249,6 +249,7 @@ func _oda_dene(ad: String) -> void:
 		s.kam.global_position = v.global_position + Vector2(10, 0)
 		var once: int = v._darbe
 		s.kam._vurus_kalan = 0.0
+		s.kam.yone_bak(v.global_position - s.kam.global_position)
 		s.kam.vur()
 		await create_timer(0.45).timeout
 		var vuruldu: bool = v._darbe > once or v._yatis > 0.0

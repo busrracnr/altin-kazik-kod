@@ -20,6 +20,11 @@ const YONLER := {"move_left": Vector2.LEFT, "move_right": Vector2.RIGHT, "move_u
 var acik := false
 var _gorunur := false
 var _vur_var := false
+## Ayarlar açıkken kontroller örnek olarak görünür.
+var onizleme := false
+## Yanında etkileşilecek bir şey var: E düğmesi parlar.
+var _e_parla := false
+var _t := 0.0
 var _cizim: Control
 var _kol_parmak := -1
 var _kol_merkez := Vector2.ZERO
@@ -74,13 +79,25 @@ func _ekrani_doldur() -> void:
 
 
 ## Kontroller yalnızca kam yürüyebilirken görünür; menüde, kart ve seçim panellerinde ekran boş kalır.
+func _boy() -> float:
+	return Ayarlar.kontrol_boyu
+
+
 func _process(delta: float) -> void:
+	_t += delta
 	_buton_sayaci -= delta
 	if _buton_sayaci <= 0.0:
 		_buton_sayaci = 0.5
 		_butonlari_tara()
 	var g := false
 	_vur_var = false
+	_e_parla = false
+	if onizleme:
+		_vur_var = true
+		_cizim.visible = true
+		_gorunur = false
+		_cizim.queue_redraw()
+		return
 	if not get_tree().paused:
 		if get_tree().get_first_node_in_group("dokunmatik_ister") != null:
 			g = true
@@ -89,7 +106,11 @@ func _process(delta: float) -> void:
 			if kam != null and not kam.girdi_kilitli():
 				g = true
 				_vur_var = kam.savas_acik
-	if g != _gorunur:
+				_e_parla = kam.yakindaki_etkilesim() != null
+		var s := get_tree().current_scene
+		if s != null and s.has_method("yakindaki"):
+			_e_parla = s.yakindaki() != ""
+	if g != _gorunur or _cizim.visible != g:
 		_gorunur = g
 		_cizim.visible = g
 		if not g:
@@ -126,20 +147,25 @@ func _alan() -> Rect2:
 
 
 func _vur_yeri() -> Vector2:
-	return _alan().end - Vector2(56, 58)
+	return _alan().end - Vector2(56, 58) * _boy()
+
+
+## Atılma düğmesi, VUR'un üstünde.
+func _atil_yeri() -> Vector2:
+	return _vur_yeri() + Vector2(6, -88) * _boy()
 
 
 func _e_yeri() -> Vector2:
-	return _uste_cek(_alan().end - Vector2(142, 38), 34.0)
+	return _uste_cek(_alan().end - Vector2(142, 38) * _boy(), 34.0 * _boy())
 
 
 func _kol_yeri() -> Vector2:
 	var a := _alan()
-	return _uste_cek(Vector2(a.position.x + 66.0, a.end.y - 62.0), 48.0)
+	return _uste_cek(Vector2(a.position.x + 66.0 * _boy(), a.end.y - 62.0 * _boy()), 48.0 * _boy())
 
 
 func _kilit_yeri() -> Vector2:
-	return _kol_yeri() + Vector2(68, -48)
+	return _kol_yeri() + Vector2(68, -48) * _boy()
 
 
 ## Altında arayüz düğmesi varsa kontrol onun üstüne kayar.
@@ -161,13 +187,15 @@ func _butonlari_tara() -> void:
 func _neresi(p: Vector2) -> String:
 	if not _gorunur:
 		return ""
-	if _vur_var and p.distance_to(_vur_yeri()) < 56.0:
+	if _vur_var and p.distance_to(_vur_yeri()) < 56.0 * _boy():
 		return "vur"
-	if p.distance_to(_e_yeri()) < 36.0:
+	if _vur_var and p.distance_to(_atil_yeri()) < 34.0 * _boy():
+		return "atil"
+	if p.distance_to(_e_yeri()) < 36.0 * _boy():
 		return "e"
-	if p.distance_to(_kilit_yeri()) < 28.0:
+	if p.distance_to(_kilit_yeri()) < 28.0 * _boy():
 		return "kilit"
-	if p.distance_to(_kol_yeri()) < KOL_ERISIM and not _buton_var_mi(p):
+	if p.distance_to(_kol_yeri()) < KOL_ERISIM * _boy() and not _buton_var_mi(p):
 		return "kol"
 	return ""
 
@@ -219,6 +247,9 @@ func _dokundu(parmak: int, p: Vector2) -> void:
 		"vur":
 			_basili[parmak] = "vur"
 			_tus(KEY_SPACE)
+		"atil":
+			_basili[parmak] = "atil"
+			_tus(KEY_SHIFT)
 		"e":
 			_basili[parmak] = "e"
 			_tus(KEY_E)
@@ -257,7 +288,7 @@ func _hepsini_birak() -> void:
 
 func _kolu_cek(p: Vector2) -> void:
 	var f := p - _kol_merkez
-	_kol = (f / KOL_YARICAP).limit_length(1.0)
+	_kol = (f / (KOL_YARICAP * _boy())).limit_length(1.0)
 	if _kol.length() < OLU_BOLGE:
 		_kol = Vector2.ZERO
 	else:
@@ -283,25 +314,58 @@ func _tus(kod: Key) -> void:
 		Input.parse_input_event(o)
 
 
+## Dokuyu merkezine göre, ayardaki boyda basar.
+func _doku(doku: Texture2D, yer: Vector2, renk: Color) -> void:
+	var b := (doku.get_size() * _boy()).round()
+	_cizim.draw_texture_rect(doku, Rect2((yer - b * 0.5).round(), b), false, renk)
+
+
 func _ciz() -> void:
+	var b := _boy()
 	var tutuyor := _kol_parmak != -1
 	var m := _kol_yeri().round()
-	var sol := Color(1, 1, 1, 0.9 if tutuyor or _kilitli else 0.5)
-	_cizim.draw_texture(KOL_DOKU, m - KOL_DOKU.get_size() * 0.5, sol)
-	var t := (m + _kol * KOL_YARICAP * 0.8).round()
-	_cizim.draw_circle(t, 17.0, Color(0.05, 0.03, 0.03, 0.75 * sol.a))
-	_cizim.draw_circle(t, 14.0, Color(0.78, 0.55, 0.3, sol.a))
-	_cizim.draw_circle(t + Vector2(-3, -3), 7.0, Color(0.93, 0.74, 0.46, sol.a))
-	var kilit_renk := Color(1.3, 1.25, 1.1) if _kilitli else Color(0.8, 0.8, 0.8, 0.6)
-	_cizim.draw_texture(KILIT_DOKU, (_kilit_yeri() - KILIT_DOKU.get_size() * 0.5).round(), kilit_renk)
+	var sol := Color(1, 1, 1, 0.9 if tutuyor or _kilitli else 0.6)
+	_doku(KOL_DOKU, m, sol)
+	var t := (m + _kol * KOL_YARICAP * 0.8 * b).round()
+	_cizim.draw_circle(t, 17.0 * b, Color(0.05, 0.03, 0.03, 0.75 * sol.a))
+	_cizim.draw_circle(t, 14.0 * b, Color(0.78, 0.55, 0.3, sol.a))
+	_cizim.draw_circle(t + Vector2(-3, -3) * b, 7.0 * b, Color(0.93, 0.74, 0.46, sol.a))
+	_doku(KILIT_DOKU, _kilit_yeri(), Color(1.3, 1.25, 1.1) if _kilitli else Color(0.8, 0.8, 0.8, 0.6))
 	if _vur_var:
 		_dugme(VUR_DOKU, _vur_yeri(), "vur")
-	_dugme(E_DOKU, _e_yeri(), "e")
+		_atilma_dugmesi()
+	var e := _e_yeri().round()
+	if _e_parla:
+		var h := fmod(_t, 0.9) / 0.9
+		_cizim.draw_arc(e, (28.0 + 14.0 * h) * b, 0.0, TAU, 36, Color(1.0, 0.86, 0.42, 1.0 - h), 3.0)
+	_dugme(E_DOKU, e, "e")
 	var f := ThemeDB.fallback_font
-	_cizim.draw_string_outline(f, _e_yeri().round() + Vector2(-20, 8), "E", HORIZONTAL_ALIGNMENT_CENTER, 40, 24, 5, Color(0.04, 0.03, 0.05))
-	_cizim.draw_string(f, _e_yeri().round() + Vector2(-20, 8), "E", HORIZONTAL_ALIGNMENT_CENTER, 40, 24, Color(1.0, 0.93, 0.75))
+	var boyut := roundi(24.0 * b)
+	var p := e + Vector2(-40, 8) * b
+	_cizim.draw_string_outline(f, p, "E", HORIZONTAL_ALIGNMENT_CENTER, 80.0 * b, boyut, 5, Color(0.04, 0.03, 0.05))
+	_cizim.draw_string(f, p, "E", HORIZONTAL_ALIGNMENT_CENTER, 80.0 * b, boyut, Color(1.0, 0.93, 0.75))
+
+
+## Üç ok ucu; bekleme sürerken soluktur, çevresindeki halka dolar.
+func _atilma_dugmesi() -> void:
+	var b := _boy()
+	var m := _atil_yeri().round()
+	var kam := get_tree().get_first_node_in_group("oyuncu") as KamOyuncu
+	var hazir := kam.atilma_hazirligi() if kam != null else 1.0
+	_dugme(E_DOKU, m, "atil")
+	var renk := Color(0.7, 0.93, 1.0) if hazir >= 1.0 else Color(0.55, 0.55, 0.6, 0.7)
+	for i in 3:
+		var x := (-11.0 + i * 8.0) * b
+		var ok := PackedVector2Array([m + Vector2(x, -8.0 * b), m + Vector2(x + 7.0 * b, 0), m + Vector2(x, 8.0 * b)])
+		_cizim.draw_polyline(ok, Color(0.04, 0.03, 0.05), 6.0)
+		_cizim.draw_polyline(ok, renk, 3.0)
+	if hazir < 1.0:
+		_cizim.draw_arc(m, 29.0 * b, -PI * 0.5, -PI * 0.5 + TAU * hazir, 32, Color(0.55, 0.85, 1.0, 0.9), 3.0)
 
 
 func _dugme(doku: Texture2D, yer: Vector2, ad: String) -> void:
-	var b := ad in _basili.values()
-	_cizim.draw_texture(doku, (yer - doku.get_size() * 0.5).round() + (Vector2(0, 2) if b else Vector2.ZERO), Color(1.3, 1.2, 1.1) if b else Color(1, 1, 1, 0.85))
+	var basili := ad in _basili.values()
+	var renk := Color(1.3, 1.2, 1.1) if basili else Color(1, 1, 1, 0.85)
+	if ad == "e" and _e_parla and not basili:
+		renk = Color(1.15, 1.1, 1.0).lerp(Color(1.6, 1.45, 1.1), 0.5 + 0.5 * sin(_t * 7.0))
+	_doku(doku, yer + (Vector2(0, 2) if basili else Vector2.ZERO), renk)

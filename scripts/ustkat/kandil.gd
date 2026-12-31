@@ -12,7 +12,6 @@ var yanik := true
 var sira := 0
 var alev := Vector2.ZERO
 var _gorsel: Sprite2D
-var _istem: Label
 var _t := 0.0
 
 
@@ -25,15 +24,7 @@ func _ready() -> void:
 	_gorsel.position = alev + Vector2(0, -10)
 	_gorsel.visible = false
 	add_child(_gorsel)
-	_istem = Label.new()
-	_istem.text = "E: Yak"
-	_istem.add_theme_font_size_override("font_size", 8)
-	_istem.add_theme_color_override("font_color", Color(0.6, 1.0, 1.0))
-	_istem.add_theme_color_override("font_outline_color", Color.BLACK)
-	_istem.add_theme_constant_override("outline_size", 3)
-	_istem.position = Vector2(-14, 4)
-	_istem.visible = false
-	add_child(_istem)
+	EtkilesimIsareti.ekle(self, alev + Vector2(0, -26), "Yak", etkilesime_acik_mi)
 
 
 func etkilesime_acik_mi() -> bool:
@@ -53,7 +44,6 @@ func _ayarla(yeni: bool) -> void:
 		return
 	yanik = yeni
 	_gorsel.visible = not yanik
-	_istem.visible = not yanik
 	degisti.emit()
 	Ses.cal("can" if yanik else "isik_son")
 

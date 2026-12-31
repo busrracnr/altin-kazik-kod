@@ -1,6 +1,6 @@
 extends SceneTree
 ## Kat 1'i baştan sona oynayan bot: dalgalar takılmadan ilerliyor mu, kat kaç dakika sürüyor?
-## Çalıştırma: godot --headless --fixed-fps 60 --path . -s res://scripts/test/kat1_bot_testi.gd -- [tohum] [ölümsüz: 0/1] [yıl]
+## Çalıştırma: godot --headless --fixed-fps 60 --path . -s res://scripts/test/kat1_bot_testi.gd -- [tohum] [ölümsüz: 0/1] [yıl, -1: yok] [vur: hiç kaçmaz]
 ## --fixed-fps 60: adım gerçek oyundaki gibi 1/60 sn kalır, oyun beklemeden hızlı akar.
 ## Bot insan temposunda vurur (vurus_arasi), vurduktan sonra bazen çekilir, seçimlerde bekler.
 const HUCRE := 12.0
@@ -23,6 +23,7 @@ var saplanma := 0
 var son_oda := ""
 var satirlar: Array[String] = []
 var olumsuz := false
+var kacar := true
 var bitti := false
 var kapi_dali := -1
 
@@ -31,10 +32,11 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	seed(int(a[0]) if a.size() > 0 else 1)
 	olumsuz = a.size() > 1 and a[1] == "1"
+	kacar = not (a.size() > 3 and a[3] == "vur")
 	await process_frame
 	v = root.get_node("OyunVerisi")
 	v.can = v.base_max_hp
-	if a.size() > 2:
+	if a.size() > 2 and int(a[2]) >= 0:
 		v.yazgi_secildi = true
 		v.secilen_takvim_yili = int(a[2])
 	change_scene_to_file("res://scenes/kat_1.tscn")
@@ -152,6 +154,7 @@ func _cali_kes() -> bool:
 		_yuru(kam.global_position.direction_to(hedef.global_position))
 		if vur_kalan <= 0.0:
 			vur_kalan = vurus_arasi
+			kam.yone_bak(hedef.global_position - kam.global_position)
 			kam.vur()
 	else:
 		_git(hedef.global_position)
@@ -163,11 +166,14 @@ func _uzaklik(n: Node2D) -> float:
 
 
 func _dovus(hedef: Node2D) -> void:
+	if _hamleden_kac():
+		return
 	var m := hedef.global_position.distance_to(kam.global_position)
 	if m < 27.0 and vur_kalan <= 0.0:
 		vur_kalan = vurus_arasi
+		kam.yone_bak(hedef.global_position - kam.global_position)
 		kam.vur()
-		if randf() < 0.4:
+		if kacar and randf() < 0.4:
 			cekil = 0.35
 	if cekil > 0.0:
 		_yuru(hedef.global_position.direction_to(kam.global_position))
@@ -175,6 +181,20 @@ func _dovus(hedef: Node2D) -> void:
 		_git(hedef.global_position)
 	else:
 		_yuru(Vector2.ZERO)
+
+
+## kacar: hamle görününce yana / geriye atılır (tepki süresi 0,2 sn). Kapalıysa yerinde vurup durur.
+func _hamleden_kac() -> bool:
+	if not kacar:
+		return false
+	for d in get_nodes_in_group("dusmanlar"):
+		if d is EnemyBase and d.hamlede_mi() and d._hamle_kalan < d.saldiri_hazirligi - 0.2 and d.global_position.distance_to(kam.global_position) < d._hamle_menzili + 16.0:
+			_yuru(d.global_position.direction_to(kam.global_position))
+			if kam.atilma_hazirligi() >= 1.0:
+				kam.atil()
+			cekil = maxf(cekil, 0.15)
+			return true
+	return false
 
 
 ## Hücumda ağacı arkasına alır, son anda yana kaçar; saplanınca vurur.

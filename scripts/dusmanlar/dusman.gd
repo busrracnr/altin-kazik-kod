@@ -41,9 +41,14 @@ var can: int
 var olu := false
 var _geri_itilme := Vector2.ZERO
 var _dokunulmaz_kalan := 0.0
+## İsabet anındaki kısa donma (sn).
+var _donma := 0.0
 
 
 func _ready() -> void:
+	# Kuşbakışı oyunda zemin yoktur: değdiği gövde "hareketli zemin" sayılıp onu sürüklemesin.
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	wall_min_slide_angle = 0.0
 	can = azami_can
 	add_to_group("dusmanlar")
 
@@ -52,6 +57,9 @@ func _physics_process(delta: float) -> void:
 	if olu:
 		return
 	_dokunulmaz_kalan = maxf(_dokunulmaz_kalan - delta, 0.0)
+	if _donma > 0.0:
+		_donma -= delta
+		return
 	_davran(delta)
 	velocity += _geri_itilme
 	move_and_slide()
@@ -79,6 +87,13 @@ func hasar_al(miktar: int, kaynak_konumu: Vector2) -> void:
 	_hasar_alindiginda(miktar, kaynak_konumu)
 	if can == 0:
 		_ol()
+
+
+## Kargı değdiği an: kısa donma, bitirişte daha uzağa savrulma. EnemyBase görseli de ezer.
+func darbe_hissi(_yon: Vector2, agir: bool) -> void:
+	_donma = 0.1 if agir else 0.05
+	if agir:
+		_geri_itilme *= 1.6
 
 
 ## Bu düşmana karşı verilen silah malzemesinin çarpanı: etkiliyse 1.5, değilse 1.0.

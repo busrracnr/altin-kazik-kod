@@ -174,7 +174,7 @@ func _initialize() -> void:
 	v.set_hp(v.azami_can); await bekle(0.05)
 	v.can_azalt(v.azami_can - 2); await bekle(0.05)
 	var d2 := Kormos.new(); d2.position = Vector2(20, 0); dunya2.add_child(d2); await bekle(0.05); d2.set_physics_process(false); d2.set_process(false)
-	kam2.vur(); await bekle(0.15)
+	kam2.bak(false); kam2.vur(); await bekle(0.15)
 	kam2.guclen()
 	kam2._dokunulmaz_kalan = 0.0; kam2.hasar_al(999)
 	await process_frame

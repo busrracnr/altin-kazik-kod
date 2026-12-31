@@ -56,6 +56,8 @@ var yazgi_secildi := false
 var secilen_takvim_yili: int = -1
 var secilen_ay_evresi: int = 0
 var aktif_takimyildiz: String = ""
+## Bu yolculukta açılan gök işaretleri: 0 yalnız yıl, 1 ay, 2 takımyıldız (kat_1.gd, _gogu_ac).
+var gok_acilan := 2
 var yazgi_sozu: String = ""
 
 # --- Run içi (Oba'dan her yola çıkışta sıfırlanır) ---
@@ -251,7 +253,7 @@ func kaydi_yaz() -> void:
 	if f == null:
 		push_warning("Yolculuk kaydı yazılamadı: %d" % FileAccess.get_open_error())
 		return
-	f.store_var({"oda": kayit, "olum_hakki": death_heal_pending})
+	f.store_var({"oda": kayit, "olum_hakki": death_heal_pending, "gok": gok_acilan})
 
 
 ## Oyun açılırken: önceki oturumda yarım kalan yolculuk varsa kaldığı oda bekler.
@@ -263,6 +265,7 @@ func kaydi_yukle() -> void:
 	if not (veri is Dictionary and veri.get("oda") is Dictionary):
 		return
 	var oda: Dictionary = veri["oda"]
+	gok_acilan = int(veri.get("gok", 2))
 	# Eski sürümden kalan eksik kayıt yolculuğu bozmasın.
 	if not (oda.has_all(["floor_id", "room_id", "entry_hp", "giris", "kat_hasar_carpani", "gecmis", "ziyaret",
 			"bitenler", "yurunen", "kesfedilen", "toplanan_calilar"]) and oda.get("durum") is Dictionary and oda["durum"].has_all(KAYIT_ALANLARI)):

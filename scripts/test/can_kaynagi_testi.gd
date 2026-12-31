@@ -146,6 +146,7 @@ func albislar() -> void:
 			v.set_hp(v.azami_can)
 			kam._yakali_kalan = maxf(kam._yakali_kalan, 0.0)
 			if i % 36 == 0:
+				kam.yone_bak(e.global_position - kam.global_position)
 				kam.vur()
 			await physics_frame
 			# Yana yürüyüş geri çekilme sayılmaz.

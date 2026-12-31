@@ -26,7 +26,6 @@ var bekliyor := false
 var _yukseklik := GOK
 var _zaman := 0.0
 var _gorsel: Sprite2D
-var _ipucu: Label
 
 
 ## Kuşun çizimi; yükseliş sahnesi de bunu kullanır. Konumu pençelerdir.
@@ -56,15 +55,7 @@ func _ready() -> void:
 	z_index = 5  # havadayken her şeyin üstünde; yerdeyken y sırasında
 	_gorsel = cizim("bos")
 	add_child(_gorsel)
-	_ipucu = Label.new()
-	_ipucu.add_theme_font_size_override("font_size", 9)
-	_ipucu.add_theme_color_override("font_color", Color(1.0, 0.86, 0.42))
-	_ipucu.add_theme_color_override("font_outline_color", Color.BLACK)
-	_ipucu.add_theme_constant_override("outline_size", 4)
-	_ipucu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ipucu.size = Vector2(120, 12)
-	_ipucu.position = Vector2(-60, 8)
-	add_child(_ipucu)
+	EtkilesimIsareti.ekle(self, Vector2(0, -96), "Bin", func() -> bool: return bekliyor).menzil = BINME_MENZILI
 
 
 func _physics_process(delta: float) -> void:
@@ -73,9 +64,6 @@ func _physics_process(delta: float) -> void:
 	_gorsel.frame = int(_zaman * (8.0 if bekliyor else 12.0)) % KARE
 	if is_instance_valid(binici):
 		binici.global_position = global_position
-	var kam := get_tree().get_first_node_in_group("oyuncu") as Node2D
-	var yakin := kam != null and kam.global_position.distance_to(global_position) < BINME_MENZILI
-	_ipucu.text = "" if not bekliyor else "E · Bin" if yakin else "Kara Kuş"
 	queue_redraw()
 
 

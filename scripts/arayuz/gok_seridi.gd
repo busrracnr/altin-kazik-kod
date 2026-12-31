@@ -25,6 +25,10 @@ const TAKIMYILDIZLAR := {
 var yil := -1
 var ay := 0
 var takimyildiz := ""
+## Kaç gök işareti açıldı: 0 yalnız yıl, 1 ay da, 2 takımyıldız da. Kapalı olan "?" görünür.
+var acilan := 2
+var _parlayan := -1
+var _parla := 0.0
 var _sure := 0.0
 var _kalan := 0.0
 var _yaris := false
@@ -37,11 +41,34 @@ func _ready() -> void:
 	size = custom_minimum_size
 
 
-func yazgi_ayarla(yeni_yil: int, yeni_takimyildiz: String, yeni_ay: int) -> void:
+func yazgi_ayarla(yeni_yil: int, yeni_takimyildiz: String, yeni_ay: int, yeni_acilan := 2) -> void:
+	acilan = yeni_acilan
 	yil = yeni_yil
 	takimyildiz = yeni_takimyildiz
 	ay = yeni_ay
 	queue_redraw()
+
+
+## Sıradaki işaret göğe çıkar ve bir süre parlar.
+func ac(kac: int) -> void:
+	acilan = kac
+	_parlayan = kac
+	_parla = 3.0
+
+
+func _process(delta: float) -> void:
+	if _parla > 0.0:
+		_parla = maxf(_parla - delta, 0.0)
+		queue_redraw()
+
+
+static func ay_karesi(i: int) -> SpriteFrames:
+	var a := AtlasTexture.new()
+	a.atlas = AY_DOKU
+	a.region = ay_bolgesi(i)
+	var k := SpriteFrames.new()
+	k.add_frame("default", a)
+	return k
 
 
 ## Yunt Yılı süresi. kalan <= 0: süre doldu.
@@ -79,12 +106,27 @@ func _draw() -> void:
 		draw_texture_rect_region(HAYVAN_DOKU, Rect2(x, 1, 24, 24), hayvan_bolgesi(yil))
 		draw_circle(Vector2(x + 42, 13), 13.0, Color(0.78, 0.62, 0.3))
 		draw_circle(Vector2(x + 42, 13), 12.0, Color(0.06, 0.08, 0.18))
-		_takimyildiz_ciz(Vector2(x + 30, 1))
+		if acilan >= 2:
+			_takimyildiz_ciz(Vector2(x + 30, 1))
+		else:
+			_soru(Vector2(x + 42, 13))
 		draw_circle(Vector2(x + 72, 13), 13.0, Color(0.78, 0.62, 0.3))
 		draw_circle(Vector2(x + 72, 13), 12.0, Color(0.24, 0.31, 0.48))
-		draw_texture_rect_region(AY_DOKU, Rect2(x + 63, 4, 18, 18), ay_bolgesi(ay))
+		if acilan >= 1:
+			draw_texture_rect_region(AY_DOKU, Rect2(x + 63, 4, 18, 18), ay_bolgesi(ay))
+		else:
+			_soru(Vector2(x + 72, 13))
+		if _parla > 0.0:
+			var m := Vector2(x + (72 if _parlayan == 1 else 42), 13)
+			draw_arc(m, 14.0 + 3.0 * absf(sin(_parla * 5.0)), 0.0, TAU, 28, Color(1.0, 0.95, 0.7, minf(_parla, 1.0)), 2.0)
 	if _yaris:
 		_yarisi_ciz()
+
+
+## Henüz bulutların ardında.
+func _soru(m: Vector2) -> void:
+	draw_circle(m, 12.0, Color(0.1, 0.1, 0.14))
+	draw_string(get_theme_default_font(), m + Vector2(-12, 5), "?", HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color(0.6, 0.58, 0.55))
 
 
 func _takimyildiz_ciz(kose: Vector2) -> void:

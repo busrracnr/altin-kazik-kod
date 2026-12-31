@@ -295,7 +295,7 @@ func _kusu_cagir() -> void:
 	_kus = KaraKus.new()
 	dunya.add_child(_kus)
 	kam.etkilesim_menzili = KaraKus.BINME_MENZILI
-	_kus.indi.connect(_mesaj_goster.bind("Kara Kuş seni yukarı taşıyacak: yanına git, E'ye bas", 0.0))
+	_kus.indi.connect(_mesaj_goster.bind("Kara Kuş seni yukarı taşıyacak", 0.0))
 	_kus.kalkti.connect(_kusla_kalk)
 	_kus.gel(KaraKus.inis_yeri(kam.global_position + Vector2(110.0, 0.0), ust.arena, engeller))
 

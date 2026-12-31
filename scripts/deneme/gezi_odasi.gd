@@ -135,7 +135,7 @@ func _kat_bitti() -> void:
 	_kus = KaraKus.new()
 	_dunya.add_child(_kus)
 	kam.etkilesim_menzili = KaraKus.BINME_MENZILI
-	_kus.indi.connect(func() -> void: _duyuru.text = "Kara Kuş seni yukarı taşıyacak: yanına git, E'ye bas")
+	_kus.indi.connect(func() -> void: _duyuru.text = "Kara Kuş seni yukarı taşıyacak")
 	_kus.kalkti.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/deneme/kus_yukselisi.tscn"))
 	_kus.gel(KaraKus.inis_yeri(kam.global_position + Vector2(110.0, 0.0), _noktalar(oda["kenar"]), engeller))
 

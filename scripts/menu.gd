@@ -237,6 +237,7 @@ func _setup_scene_nodes() -> void:
 			gok_kitabi_kapat.pressed.connect(_on_gok_kitabi_kapat_pressed)
 
 	if ses_slider:
+		ses_slider.value = Ayarlar.ses
 		ses_slider.value_changed.connect(_on_ses_slider_changed)
 		_on_ses_slider_changed(ses_slider.value)
 	if tam_ekran_check:
@@ -795,7 +796,7 @@ func _yazgilari_sifirla() -> void:
 # -------------------------------------------------------------
 # ANA MENÜ BUTON AKSİYONLARI
 # -------------------------------------------------------------
-## Yeni Yolculuk: giriş hikâyesi -> karakter -> takvim -> ay -> takımyıldız -> Oba.
+## Yeni Yolculuk: giriş hikâyesi -> karakter -> Oba. Yazgı karakterle birlikte kurayla belirlenir.
 ## Kayıtlı yazgı, yeni seçim "Yola Çık" ile tamamlanınca üzerine yazılır; yarıda
 ## bırakılırsa eski kayıt korunur.
 func _on_yeni_yolculuk_pressed() -> void:
@@ -1109,8 +1110,12 @@ func _on_karakter_secimi_tamamlandi() -> void:
 	if secilen_karakter == "":
 		return
 	_kaydet_secilen_karakter_oyun_verisine()
-	_yazgi_paneli_ac(takvim_secim_paneli)
+	# Yıl, ay ve takımyıldız burada art arda anlatılmaz: gök sessizce yazılır, oyun ilerledikçe
+	# birer birer görünür (kat_1.gd, _gogu_ac).
 	_roll_takvim()
+	_roll_ay_evresi()
+	_roll_takimyildiz()
+	_on_yola_cik_pressed()
 
 
 func _setup_takvim_secim_paneli() -> void:
@@ -1229,13 +1234,8 @@ func _on_ses_slider_changed(value: float) -> void:
 	if ses_deger_label:
 		ses_deger_label.text = "%%%d" % int(value)
 
-	var bus_idx := AudioServer.get_bus_index("Master")
-	if bus_idx >= 0:
-		if value <= 0.0:
-			AudioServer.set_bus_mute(bus_idx, true)
-		else:
-			AudioServer.set_bus_mute(bus_idx, false)
-			AudioServer.set_bus_volume_db(bus_idx, linear_to_db(value / 100.0))
+	Ayarlar.ayarla(&"ses", value)
+	Ayarlar.kaydet()
 
 
 # -------------------------------------------------------------

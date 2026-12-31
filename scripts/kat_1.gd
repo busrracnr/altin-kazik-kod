@@ -74,9 +74,11 @@ func _ready() -> void:
 		kam.global_position = oda_yoneticisi.dunyaya(oda_yoneticisi.giris_noktasi)
 		kamera.global_position = kam.global_position
 		kamera.reset_smoothing()
+	if dirilis.is_empty() and kart_goster and veri != null:
+		veri.gok_acilan = 0  # yeni yolculuk: gök yeniden açılacak
 	# Yazgı seçildiyse önce kart okunur; ilk oda (ve düşmanlar) kart kapanınca kurulur.
 	if veri != null and veri.yazgi_secildi and int(veri.secilen_takvim_yili) >= 0:
-		hud.serit.yazgi_ayarla(veri.secilen_takvim_yili, veri.aktif_takimyildiz, veri.secilen_ay_evresi)
+		hud.serit.yazgi_ayarla(veri.secilen_takvim_yili, veri.aktif_takimyildiz, veri.secilen_ay_evresi, veri.gok_acilan)
 	if not dirilis.is_empty():
 		_odaya_don(dirilis)
 	elif kart_goster and veri != null and veri.yazgi_secildi and int(veri.secilen_takvim_yili) >= 0:
@@ -122,7 +124,7 @@ func _process(delta: float) -> void:
 	if hud.boss_acik_mi():
 		var k := oda_yoneticisi.kiyand
 		if k != null and is_instance_valid(k):
-			hud.boss_ayarla(k.can_orani(), "Kıyand  ·  Faz %d%s" % [k.faz, "  ·  SAPLANDI!" if k.durum == Kiyand.Durum.SAPLANDI else ("  ·  Öfkeli" if k.ofkeli else "")])
+			hud.boss_ayarla(k.can_orani(), "Kıyand%s" % ("  ·  Saplandı!" if k.durum == Kiyand.Durum.SAPLANDI else ("  ·  Öfkeli" if k.ofkeli else "")))
 	_yunt_isle(delta)
 
 
@@ -202,8 +204,6 @@ func _on_oda_basladi(_sira: int, tip: int, ad: String) -> void:
 	_tehdit_goster(not oda_yoneticisi.temiz and tip in [OdaYoneticisi.Tip.SAVAS, OdaYoneticisi.Tip.ELIT, OdaYoneticisi.Tip.BOSS])
 	var metin := ad
 	match tip if not oda_yoneticisi.temiz else -1:
-		OdaYoneticisi.Tip.SUNAK, OdaYoneticisi.Tip.OCAK, OdaYoneticisi.Tip.KIYRA, OdaYoneticisi.Tip.KERVAN, OdaYoneticisi.Tip.LUU:
-			metin += "  ·  yanına git, E'ye bas"
 		OdaYoneticisi.Tip.BOSS:
 			metin = _boss_sozu()
 			Ses.cal("boss_gel")
@@ -234,7 +234,7 @@ func _tehdit_goster(acik: bool) -> void:
 
 
 func _boss_sozu() -> String:
-	return "Kıyand! Ak Geyik'i koru ya da onu arkadan vur."
+	return "Kıyand! Ak Geyik'i koru!"
 
 
 ## Evliliğin ilk odasında yalnızca iyi taraf görünür; sonraki üç odada bedeller sırayla çıkar.
@@ -277,8 +277,24 @@ func _on_oda_temizlendi(_sira: int) -> void:
 	if oda_yoneticisi.oda_tipi() in [OdaYoneticisi.Tip.SAVAS, OdaYoneticisi.Tip.ELIT]:
 		Ses.cal("oda_temiz")
 	if oda_yoneticisi.oda_tipi() == OdaYoneticisi.Tip.SAVAS:
+		_gogu_ac()
 		_mesaj_goster("Oda temizlendi! Yolunu seç." if oda_yoneticisi.komsular(oda_yoneticisi.konum).size() > 1 else "Oda temizlendi! Sağdaki kapı açıldı.", 2.4)
 	_durumu_guncelle()
+
+
+## Yolculuğun başında yalnız yılın hayvanı görünür. Temizlenen ilk savaş odası ay evresini, ikincisi
+## takımyıldızı ve yazgı sözünü açar: hepsi baştan anlatılmaz.
+func _gogu_ac() -> void:
+	var veri := _oyun_verisi()
+	if veri == null or not veri.yazgi_secildi or int(veri.secilen_takvim_yili) < 0 or veri.gok_acilan >= 2:
+		return
+	veri.gok_acilan += 1
+	hud.serit.ac(veri.gok_acilan)
+	if veri.gok_acilan == 1:
+		var ay: Dictionary = YazgiKarti.MENU.AY_EVRELERI[clampi(int(veri.secilen_ay_evresi), 0, 3)]
+		hud.gok_karti.goster(ay["ad"], "Bulutlar açıldı, ay göründü.", Color(0.8, 0.88, 1.0), 3.4, GokSeridi.ay_karesi(veri.secilen_ay_evresi) if int(veri.secilen_ay_evresi) > 0 else null)
+	else:
+		hud.gok_karti.goster(str(veri.aktif_takimyildiz), str(veri.yazgi_sozu), Color(0.72, 0.85, 1.0), 4.4)
 
 
 func _on_secim_istendi(tip: int) -> void:
@@ -385,7 +401,6 @@ func _on_veri_degisti(_a = null, _b = null) -> void:
 
 func _arayuzu_kur() -> void:
 	hud.harita.yonetici = oda_yoneticisi
-	hud.obaya_don_istendi.connect(obaya_don)
 
 	# Arayüzün altında, oyunun üstünde: gök olayının ışığı, Kara Albıs kâbusu.
 	var katman := CanvasLayer.new()
@@ -480,4 +495,4 @@ func _notification(ne: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not secim_paneli.acik_mi():
 		get_viewport().set_input_as_handled()
-		obaya_don()
+		Duraklat.ac()

@@ -15,10 +15,9 @@ const ATES_DOKU := preload("res://assets/kat1/yeni/ates.png")
 const ATES_KARE := 8
 
 @export var tip: int = OdaYoneticisi.Tip.SUNAK
-@export var istem := "E: Yaklaş"
+@export var istem := "Yaklaş"
 
 var kullanildi := false
-var _istem: Label
 var _zaman := 0.0
 var _ates: Sprite2D
 
@@ -41,14 +40,9 @@ func _ready() -> void:
 		_ates.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_ates.offset = Vector2(0, -16)
 		add_child(_ates)
-	_istem = Label.new()
-	_istem.text = istem
-	_istem.add_theme_font_size_override("font_size", 8)
-	_istem.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
-	_istem.add_theme_color_override("font_outline_color", Color.BLACK)
-	_istem.add_theme_constant_override("outline_size", 3)
-	_istem.position = Vector2(-24, 14 if tip == OdaYoneticisi.Tip.OCAK else 6)
-	add_child(_istem)
+	# Uzun ağaçların tepesinde değil, kamın göz hizasında dursun.
+	var boy := (DOKULAR[tip] as Texture2D).get_height() if DOKULAR.has(tip) else 34
+	EtkilesimIsareti.ekle(self, Vector2(0, -minf(boy, 62.0) - 4.0), istem, etkilesime_acik_mi)
 
 
 func _process(delta: float) -> void:
@@ -65,7 +59,6 @@ func etkiles(_kam: Node) -> void:
 	if kullanildi:
 		return
 	kullanildi = true
-	_istem.visible = false
 	etkilesildi.emit(self)
 
 

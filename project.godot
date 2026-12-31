@@ -19,10 +19,16 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Ayarlar="*res://scripts/ayarlar.gd"
 MuzikYoneticisi="*res://scripts/muzik_yoneticisi.gd"
 SesEfektleri="*res://scripts/ses.gd"
 OyunVerisi="*res://scripts/oyun_verisi.gd"
 Dokunmatik="*res://scripts/arayuz/dokunmatik.gd"
+Duraklat="*res://scripts/arayuz/duraklat.gd"
+
+[gui]
+
+theme/custom_font="res://assets/yazi/altin_kazik.ttf"
 
 [display]
 

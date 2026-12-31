@@ -49,7 +49,6 @@ var _kosu := Vector2.ZERO
 var _hedef_kosu := Vector2.ZERO
 var _pusuda := false
 var _sikisik := false
-var _istem: Label
 
 
 func _init() -> void:
@@ -128,7 +127,7 @@ func _atilmaya_basla(kam: Node2D) -> void:
 func _atil(kam: Node2D, delta: float) -> void:
 	_atilma_kalan -= delta
 	velocity = _atilma_yonu * atilma_hizi
-	temas_saldirisi(kam, base_damage, temas_mesafesi + 4.0)
+	temas_saldirisi(kam, base_damage, temas_mesafesi + 4.0, true)
 	if _atilma_kalan <= 0.0 or (alan != null and alan.bosluk(global_position + _atilma_yonu * 6.0) < carpisma_yaricapi):
 		hal = Hal.KAC
 		_kosu = _atilma_yonu
@@ -223,15 +222,9 @@ func _yaraliya_gec() -> void:
 	animasyon_tut("crouch")
 	if gorsel != null and hareket_kareleri != YENI_KARELER:
 		gorsel.rotation = 0.35  # yere çökmüş görünüm (çarpışma şekli dönmez)
-	_istem = Label.new()
-	_istem.text = "E: Eğil"
-	_istem.add_theme_font_size_override("font_size", 8)
-	_istem.add_theme_color_override("font_outline_color", Color.BLACK)
-	_istem.add_theme_constant_override("outline_size", 3)
-	# Yeni çizimde tilki yere yatar (boyu ~26 px): yazı hemen üstünde dursun.
+	# Yeni çizimde tilki yere yatar (boyu ~26 px): işaret hemen üstünde dursun.
 	var boy := 26.0 if hareket_kareleri == YENI_KARELER else gorunen_boy()
-	_istem.position = Vector2(-14, -boy - 14.0)
-	add_child(_istem)
+	EtkilesimIsareti.ekle(self, Vector2(0, -boy - 16.0), "Eğil", etkilesime_acik_mi)
 
 
 func etkilesime_acik_mi() -> bool:
@@ -243,9 +236,6 @@ func etkiles(_kam: Node) -> void:
 	if not etkilesime_acik_mi():
 		return
 	remove_from_group("etkilesimli")
-	if _istem != null:
-		_istem.queue_free()
-		_istem = null
 	if gorsel != null:
 		gorsel.rotation = 0.0
 	hal = Hal.YAKLAS

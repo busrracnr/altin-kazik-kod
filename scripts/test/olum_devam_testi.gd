@@ -19,11 +19,17 @@ func bekle(t: float) -> void:
 	await create_timer(t).timeout
 
 
+## Esc duraklatır; oradan "Oba'ya Dön" seçilir.
 func esc() -> void:
 	var e := InputEventAction.new()
 	e.action = "ui_cancel"
 	e.pressed = true
 	Input.parse_input_event(e)
+	await process_frame
+	await process_frame
+	var dr := root.get_node("Duraklat")
+	d(dr.acik_mi() and paused, "Esc oyunu duraklattı")
+	dr._cik()
 
 
 func varsin(ad: String) -> bool:
@@ -224,7 +230,7 @@ func oda() -> void:
 	d(v.can == 14 and v.agacta_iyiles() == 5 and v.can == 19 and v.agacta_iyiles() == 0, "ikinci ölümde hak yenilendi: 14 → 19, bir kez")
 	v.pending_room_revive["entry_hp"] = 9
 	await yola_cik()
-	esc()
+	await esc()
 	d(await varsin(OBA) and v.pending_room_revive.get("room_id") == "cukur" and v.can == 9 and not v.death_heal_pending, "sağken Esc: kaldığı oda bekliyor, ağaç hakkı yok")
 	await yola_cik()
 	d(oy.konum == "cukur" and v.can == 9, "YOLA ÇIK kaldığı odayı açtı")
@@ -236,7 +242,7 @@ func oda() -> void:
 	d(oy.konum == "esik" and v.azami_can == v.base_max_hp, "unutulunca yeni yolculuk ilk odadan")
 	oldur()
 	await bekle(0.1)
-	esc()
+	await esc()
 	d(await varsin(OBA) and v.pending_room_revive.get("room_id") == "esik" and v.can > 0 and is_equal_approx(Engine.time_scale, 1.0), "ölüm efekti sürerken Esc de öldüğü odayı saklıyor")
 	v.yolculugu_unut()
 	d(v.pending_room_revive.is_empty() and v.can == v.azami_can, "Yeni Yolculuk eski odayı unutuyor")

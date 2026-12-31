@@ -73,19 +73,39 @@ func _initialize() -> void:
 	await process_frame
 	_dogru(kam._vurus_kalan <= 0.0, "boş yere dokunmak vurmuyor")
 	# Arayüz düğmesi kol bölgesinde de olsa çalışır.
-	var btn: BaseButton = s.hud.find_child("BtnObayaDon", true, false)
-	var basildi := [false]
-	for b in btn.pressed.get_connections():
-		btn.pressed.disconnect(b["callable"])
-	btn.pressed.connect(func() -> void: basildi[0] = true)
-	btn.position = Vector2(40, e.y - 80)
-	var p := btn.get_global_rect().get_center()
+	var dr := root.get_node("Duraklat")
+	var p: Vector2 = dr.dugme.get_global_rect().get_center()
 	_dokun(0, p, true)
 	await process_frame
 	_dokun(0, p, false)
 	await process_frame
 	await process_frame
-	_dogru(basildi[0] and dk._kol_parmak == -1, "arayüz düğmesine dokunulabiliyor")
+	_dogru(dr.acik_mi() and paused and dk._kol_parmak == -1 and not dk._cizim.visible, "duraklat düğmesine dokunulabiliyor")
+	# Ayarlar: kol örnek olarak görünür, boyu kaydırıcıyla değişir.
+	dr._sayfa(true)
+	await process_frame
+	await process_frame
+	var ay := root.get_node("Ayarlar")
+	var eski: float = ay.kontrol_boyu
+	var kd: HSlider = dr.find_child("Kaydirici_kontrol_boyu", true, false)
+	var eski_yer: Vector2 = dk._vur_yeri()
+	_dogru(dk._cizim.visible and kd != null, "ayarlarda kontroller örnek olarak görünüyor")
+	kd.value = 2.0
+	_dogru(is_equal_approx(ay.kontrol_boyu, 2.0) and dk._vur_yeri().x < eski_yer.x - 10.0, "kaydırıcı kolu ve düğmeleri büyütüyor")
+	kd.value = eski
+	dr.kapat()
+	await process_frame
+	await process_frame
+	_dogru(not paused and dk._cizim.visible, "devam edince kontroller geri geldi")
+	# Atılma düğmesi
+	once = kam.global_position
+	_dokun(0, dk._atil_yeri(), true)
+	_dokun(0, dk._atil_yeri(), false)
+	await process_frame
+	await process_frame
+	_dogru(kam.atiliyor_mu() and kam.kaciniyor_mu(), "atılma düğmesi çalışıyor")
+	await create_timer(0.3).timeout
+	_dogru(kam.global_position.distance_to(once) > 25.0, "kam atıldı (%.0f px)" % kam.global_position.distance_to(once))
 	# E: Oba'da kutsal ağaç
 	change_scene_to_file("res://scenes/bozkir_haritasi.tscn")
 	await create_timer(1.0).timeout

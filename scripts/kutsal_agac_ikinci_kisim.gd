@@ -20,7 +20,7 @@ const SAHNE_BOYUTU := Vector2(641.0, 360.0)
 @onready var kamera: Camera2D = $Kamera
 
 var kam: KamOyuncu
-var _can_cubugu: ProgressBar
+var _can_cubugu: SoulsCubugu
 var _can_label: Label
 var _iyiles_buton: TextureButton
 var _iyiles_yazi: Label
@@ -177,21 +177,17 @@ func _arayuzu_kur() -> void:
 	var can_kutu := VBoxContainer.new()
 	can_kutu.name = "CanKutusu"
 	can_kutu.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	can_kutu.offset_left = -130.0
-	can_kutu.offset_right = -10.0
+	can_kutu.offset_left = -168.0
+	can_kutu.offset_right = -48.0
 	can_kutu.offset_top = 10.0
-	can_kutu.add_theme_constant_override("separation", 2)
+	can_kutu.add_theme_constant_override("separation", 4)
 	katman.add_child(can_kutu)
 	_can_label = _yazi("", 11)
 	_can_label.name = "CanYazisi"
 	_can_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	can_kutu.add_child(_can_label)
-	_can_cubugu = ProgressBar.new()
+	_can_cubugu = SoulsCubugu.new(Vector2(120.0, 8.0))
 	_can_cubugu.name = "CanCubugu"
-	_can_cubugu.show_percentage = false
-	_can_cubugu.custom_minimum_size = Vector2(120.0, 8.0)
-	_can_cubugu.add_theme_stylebox_override("background", _kutu_stili(Color(0.08, 0.05, 0.05, 0.85)))
-	_can_cubugu.add_theme_stylebox_override("fill", _kutu_stili(Color(0.78, 0.2, 0.2)))
 	can_kutu.add_child(_can_cubugu)
 
 	# Sağ alt: İyileş (alt ortadaki patikada kamın önünü kapatmasın)
@@ -255,13 +251,6 @@ func _yazi(metin: String, boyut: int) -> Label:
 	l.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.07, 0.95))
 	l.add_theme_constant_override("outline_size", 3)
 	return l
-
-
-func _kutu_stili(renk: Color) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = renk
-	s.set_corner_radius_all(2)
-	return s
 
 
 func _mesaj_goster(metin: String, sure: float) -> void:

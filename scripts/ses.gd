@@ -4,6 +4,9 @@ extends Node
 ## Ses düzeyini menüdeki "Ana Ses Seviyesi" (Master) belirler. Bütün düğmeler kendiliğinden ses çıkarır.
 
 ## Kaynak dosyaların hepsi aynı tepe düzeyindedir; oyundaki denge buradaki dB değerleridir.
+## Ayarlardaki efekt düzeyi (ayarlar.gd verir).
+static var duzey_db := 0.0
+
 const DUZEY := {
 	"savur": -13.0, "isabet": -7.0, "yara": -4.0, "kam_olum": -4.0,
 	"dusman_olum": -9.0, "hirlama": -15.0, "boss_gel": -9.0, "boss_olum": -8.0,
@@ -70,7 +73,7 @@ func _cal(ad: String, perde: float) -> bool:
 	var o := _siradaki_oynatici()
 	_son[ad] = _saat
 	o.stream = ses
-	o.volume_db = DUZEY[ad]
+	o.volume_db = DUZEY[ad] + duzey_db
 	o.pitch_scale = perde * (randf_range(0.92, 1.08) if ad in OYNAK else 1.0)
 	o.play()
 	return true

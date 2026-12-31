@@ -97,7 +97,7 @@ func _physics_process(delta: float) -> void:
 			if guresci:
 				if _gures_bekle > 0.0 and d < YAKALAMA + 30.0:
 					velocity = -bakis * hiz  # bıraktıktan sonra geri çekilir
-				elif _gures_bekle <= 0.0 and d < YAKALAMA and not (kam as KamOyuncu).yakali_mi():
+				elif _gures_bekle <= 0.0 and d < YAKALAMA and not (kam as KamOyuncu).yakali_mi() and not (kam as KamOyuncu).kaciniyor_mu():
 					_yakala(kam as KamOyuncu)
 					return
 			elif _saldiri_kalan <= 0.0:

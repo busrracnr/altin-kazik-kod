@@ -75,6 +75,8 @@ const BOSS_AGAC_YARICAPI := 43.0
 @export var dusman_can_carpani := 1.5
 ## Bütün düşmanların hasarı. Odalar uzadığı için vuruşlar biraz hafifler.
 @export var dusman_hasar_carpani := 0.6
+## Kat 1 düşmanları vurmadan önce bu kadar hazırlanır (EnemyBase.saldiri_hazirligi).
+@export var saldiri_hazirligi := 0.42
 ## Her seviyede cana eklenen pay (boss hariç).
 @export var can_seviye_payi := 0.07
 @export var boss_cani := 260
@@ -315,7 +317,7 @@ func oda_baslat(id: String, giris := Vector2.INF, kayit: Dictionary = {}) -> voi
 		_:
 			var n := OdaNesnesi.new()
 			n.tip = oda_tipi()
-			n.istem = "E: " + tip_adi(oda_tipi())
+			n.istem = tip_adi(oda_tipi())
 			n.position = dunyaya(o.get("nesne", Vector2(290, 200)))
 			n.etkilesildi.connect(func(_n: OdaNesnesi) -> void: secim_istendi.emit(oda_tipi()))
 			_ekle(n)
@@ -446,6 +448,7 @@ func _dusman_dogur(tur_adi: String, yer: Vector2) -> EnemyBase:
 
 func _olaylari_uygula(d: EnemyBase) -> void:
 	d.olay_hasar_carpani = dusman_hasar_carpani * kat_hasar_carpani
+	d.saldiri_hazirligi = saldiri_hazirligi
 	if gok_etkisi != null:
 		gok_etkisi.dusmani_etkile(d)
 
@@ -708,7 +711,13 @@ func _agac_olustur(konum: Vector2) -> Node2D:
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	s.position = Vector2(0, 62)
 	s.offset = Vector2(0, -doku.get_height() * 0.5)
-	agac.add_child(s)
+	# Kam ya da düşman gövdenin arkasında kalınca ağaç saydamlaşır.
+	var on := OnEngel.new()
+	on.name = "On"
+	on.saydamlik = 0.35
+	on.alan = Rect2(-doku.get_width() * 0.42, 62 - doku.get_height(), doku.get_width() * 0.84, doku.get_height())
+	on.add_child(s)
+	agac.add_child(on)
 	var sekil := CollisionShape2D.new()
 	var daire := CircleShape2D.new()
 	daire.radius = BOSS_AGAC_YARICAPI

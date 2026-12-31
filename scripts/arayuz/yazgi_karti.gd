@@ -1,6 +1,6 @@
 class_name YazgiKarti
 extends CanvasLayer
-## Run başında çıkan Yazgı Kartı: yıl, takımyıldız, ay evresi ve yazgı sözü.
+## Run başında çıkan Yazgı Kartı: yılın hayvanı ve etkisi.
 ## Kapanınca (buton, E, Boşluk, Enter) kapandi sinyali bir kez gider; kat ilk odayı o zaman kurar.
 
 signal kapandi
@@ -16,7 +16,6 @@ func _ready() -> void:
 
 func goster(veri: Node) -> void:
 	var yil := clampi(int(veri.secilen_takvim_yili), 0, 11)
-	var ay := clampi(int(veri.secilen_ay_evresi), 0, 3)
 	var karartma := ColorRect.new()
 	karartma.color = Color(0, 0, 0, 0.55)
 	karartma.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -33,19 +32,20 @@ func goster(veri: Node) -> void:
 	v.add_theme_constant_override("separation", 6)
 	kutu.add_child(v)
 
-	v.add_child(_yazi("Kayra Han bu geceyi böyle yazdı", 13, Color(1.0, 0.86, 0.42)))
-	var serit := GokSeridi.new()
-	serit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(serit)
-	serit.yazgi_ayarla(yil, str(veri.aktif_takimyildiz), ay)
-	v.add_child(_yazi("%s   ·   %s   ·   %s" % [MENU.TAKVIM_HAYVANLARI[yil]["ad"], veri.aktif_takimyildiz, MENU.AY_EVRELERI[ay]["ad"]], 10, Color(1.0, 0.97, 0.88)))
-	v.add_child(_yazi(str(MENU.TAKVIM_HAYVANLARI[yil]["anlam"]), 8, Color(0.85, 0.82, 0.76)))
-	var soz := str(veri.yazgi_sozu)
-	if soz != "":
-		v.add_child(_yazi(soz, 9, Color(0.72, 0.85, 1.0)))
+	# Yalnız yılın hayvanı: oyunu değiştiren odur. Ay ile takımyıldız ilk odalarda açılır (kat_1.gd).
+	v.add_child(_yazi("Bu yolculuğun yılı", 10, Color(0.85, 0.82, 0.76)))
+	var hayvan := TextureRect.new()
+	var a := AtlasTexture.new()
+	a.atlas = GokSeridi.HAYVAN_DOKU
+	a.region = GokSeridi.hayvan_bolgesi(yil)
+	hayvan.texture = a
+	hayvan.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	v.add_child(hayvan)
+	v.add_child(_yazi(MENU.TAKVIM_HAYVANLARI[yil]["ad"], 16, Color(1.0, 0.86, 0.42)))
+	v.add_child(_yazi(str(MENU.TAKVIM_HAYVANLARI[yil]["anlam"]), 10, Color(1.0, 0.97, 0.88)))
 	var b := Button.new()
 	b.name = "BtnBasla"
-	b.text = "Yolculuğa başla  (E)"
+	b.text = "Yolculuğa başla"
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, 22)
 	b.add_theme_font_size_override("font_size", 10)

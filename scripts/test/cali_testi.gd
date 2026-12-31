@@ -25,6 +25,7 @@ func kureler() -> Array:
 ## Kamı çalının yanına (açık tarafa) koyar.
 func yanina(c: Cali, uzaklik := 24.0) -> void:
 	kam.global_position = c.global_position + c.global_position.direction_to(Vector2(590, 420)) * uzaklik
+	kam.yone_bak(c.global_position - kam.global_position)
 
 
 func vur() -> void:

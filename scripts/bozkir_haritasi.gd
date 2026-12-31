@@ -334,6 +334,9 @@ func _yola_cik_yazisini_olustur() -> void:
 	if kapi.scale.x != 0.0 and kapi.scale.y != 0.0:
 		tutucu.scale = Vector2(1.0 / kapi.scale.x, 1.0 / kapi.scale.y)
 	tutucu.z_index = 5
+	var isaret := EtkilesimIsareti.ekle(tutucu, Vector2(0.0, 24.0))
+	isaret.merkez = Vector2(0.0, 80.0) - yola_cik_yazi_ofseti * kapi.scale - isaret.position
+	isaret.menzil = ETKILESIM_MENZILI
 	kapi.add_child(tutucu)
 
 	var yazi := Label.new()
@@ -426,6 +429,7 @@ func _kutsal_agac_butonunu_olustur() -> void:
 
 	on.add_child(btn)
 	get_node("Dunya").add_child(govde)
+	EtkilesimIsareti.ekle(govde, Vector2(0.0, -58.0), "Kutsal Ağaç").menzil = ETKILESIM_MENZILI + 25.0
 
 
 func _on_kutsal_agac_pressed() -> void:

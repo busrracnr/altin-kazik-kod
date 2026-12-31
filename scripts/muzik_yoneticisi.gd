@@ -9,6 +9,7 @@ const GECIS_HIZI := 14.0  # dB/sn
 var oyuncu: AudioStreamPlayer
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # duraklatınca susmasın, kaydırıcı hemen duyulsun
 	oyuncu = AudioStreamPlayer.new()
 	oyuncu.stream = load("res://menu_arkaplan.ogg")
 	oyuncu.bus = "Master"
@@ -22,7 +23,8 @@ func _process(delta: float) -> void:
 	if sahne == null:  # sahne değişirken düzey olduğu gibi kalsın
 		return
 	var hedef := KAT_DUZEYI if sahne.scene_file_path.get_file() in KAT_SAHNELERI else OBA_DUZEYI
-	oyuncu.volume_db = move_toward(oyuncu.volume_db, hedef, GECIS_HIZI * delta)
+	hedef += Ayarlar.desibel(Ayarlar.muzik)
+	oyuncu.volume_db = move_toward(oyuncu.volume_db, hedef, (GECIS_HIZI if not Duraklat.acik_mi() else 400.0) * delta)
 
 func _on_muzik_bitti() -> void:
 	oyuncu.play()

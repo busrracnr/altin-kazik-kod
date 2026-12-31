@@ -36,6 +36,10 @@ signal dost_oldu(dusman: EnemyBase)
 @export var temas_mesafesi := 16.0
 @export var saldiri_bekleme := 0.9
 @export var carpisma_yaricapi := 7.0
+## Değince vurmadan önce hazırlandığı süre (sn). 0: anında vurur. Kat 1'de oda yöneticisi verir:
+## yerde kırmızı alan dolar, kam çekilir ya da atılırsa hamle boşa gider. Hafif vuruş hamleyi
+## bozmaz, komboyu bitiren ağır vuruş bozar.
+@export var saldiri_hazirligi := 0.0
 ## Koşarken ayağından çıkan toz (0: yok). Atılma ve hücumda kendiliğinden yoğunlaşır.
 @export var kosu_tozu := 0.0
 ## Yürürken önündeki duvar, sütun ve ağaçların çevresinden dolanır (alan verilmişse).
@@ -87,6 +91,16 @@ var _yuz_sag := true
 var _sersem_animasyonu := false
 var _dolasma_tarafi := 1
 var _kama_yuruyor := false
+## Önceden belli olan hamle: kalan hazırlık (< 0: yok), ardından açık kaldığı süre.
+const HAMLE_HASARI := 1.7
+const HAMLE_PAYI := 12.0
+const HAMLE_SONRASI := 0.35
+var _hamle_kalan := -1.0
+var _hamle_sonra := 0.0
+var _hamle_yonu := Vector2.RIGHT
+var _hamle_taban := 0.0
+var _hamle_menzili := 0.0
+var _hamle_isareti: HamleIsareti
 
 
 func _ready() -> void:
@@ -203,7 +217,7 @@ func _animasyonu_guncelle(delta: float) -> void:
 
 
 func _on_hasar_aldi_animasyon(_miktar: int, _kalan: int) -> void:
-	if not olu:
+	if not olu and not hamlede_mi():
 		animasyon_oyna("hurt", 0.18)
 
 
@@ -244,6 +258,7 @@ func _oldugunde() -> void:
 			v.terazi_kaydir(terazi_olumde)
 	if elit:
 		elit_odulu.emit(self)
+	hamleyi_boz()
 	if animator != null:
 		animator.oyna("death")
 	# Kısa sönme animasyonu, sonra sil.
@@ -259,6 +274,7 @@ func _oldugunde() -> void:
 func _davran(delta: float) -> void:
 	_saldiri_kalan = maxf(_saldiri_kalan - delta, 0.0)
 	if sersem_kalan > 0.0:
+		hamleyi_boz()
 		sersem_kalan -= delta
 		velocity = Vector2.ZERO
 		if not _sersem_animasyonu:
@@ -269,6 +285,10 @@ func _davran(delta: float) -> void:
 	if _sersem_animasyonu:
 		_sersem_animasyonu = false
 		animasyon_birak()
+	if _hamleyi_isle(delta):
+		velocity = Vector2.ZERO
+		_animasyonu_guncelle(delta)
+		return
 	if dost:
 		_dost_davran(delta)
 	else:
@@ -372,13 +392,89 @@ func _en_yakin_dusman(menzil: float) -> Dusman:
 	return en_yakin
 
 
-## Menzildeyse ve bekleme bittiyse hedefe vurur. Vurduysa true.
-func temas_saldirisi(hedef: Node2D, taban: float, menzil: float = -1.0) -> bool:
+## Hazırlanan hamle ya da ardındaki açıklık sürüyorsa true: düşman yerinde kalır.
+func _hamleyi_isle(delta: float) -> bool:
+	if _hamle_kalan < 0.0:
+		_hamle_sonra = maxf(_hamle_sonra - delta, 0.0)
+		return _hamle_sonra > 0.0
+	if dost:
+		hamleyi_boz()
+		return false
+	_hamle_kalan -= delta
+	_hamle_isareti.ayarla(_hamle_yonu, _hamle_menzili + HAMLE_PAYI, 1.0 - _hamle_kalan / maxf(saldiri_hazirligi, 0.01))
+	if _hamle_kalan <= 0.0:
+		var kam := hedef_oyuncu()
+		hamleyi_boz()
+		_hamle_sonra = HAMLE_SONRASI
+		_geri_itilme = _hamle_yonu * 110.0
+		if kam != null:
+			var f := kam.global_position - global_position
+			if f.length() <= _hamle_menzili + HAMLE_PAYI and (f.length() < carpisma_yaricapi + 6.0 or absf(_hamle_yonu.angle_to(f)) <= HamleIsareti.ACI):
+				hasar_ver(kam, _hamle_taban * HAMLE_HASARI)
+	return true
+
+
+func hamlede_mi() -> bool:
+	return _hamle_kalan >= 0.0
+
+
+func hamleyi_boz() -> void:
+	_hamle_kalan = -1.0
+	if _hamle_isareti != null:
+		_hamle_isareti.queue_free()
+		_hamle_isareti = null
+
+
+func _hamleye_basla(hedef: Node2D, taban: float, menzil: float) -> void:
+	_hamle_kalan = saldiri_hazirligi
+	_saldiri_kalan = saldiri_bekleme + saldiri_hazirligi
+	_hamle_taban = taban
+	_hamle_menzili = menzil
+	_hamle_yonu = global_position.direction_to(hedef.global_position)
+	if animator != null:
+		animator.yone_bak(_hamle_yonu)
+		animator.oyna("attack", saldiri_hazirligi + 0.15)
+	hirla()
+	_hamle_isareti = HamleIsareti.new()
+	_hamle_isareti.show_behind_parent = true
+	_hamle_isareti.tepe = gorunen_boy()
+	add_child(_hamle_isareti)
+	_hamle_isareti.ayarla(_hamle_yonu, menzil + HAMLE_PAYI, 0.0)
+
+
+## Kargı değdi: görsel ezilip toparlanır. Hazırlanan hamleyi yalnız ağır vuruş bozar (boss hariç);
+## hafif vuruş onu yerinden pek oynatmaz.
+func darbe_hissi(yon: Vector2, agir: bool) -> void:
+	super.darbe_hissi(yon, agir)
+	if hamlede_mi():
+		if agir and azami_can < DEV_CANI:
+			hamleyi_boz()
+			_saldiri_kalan = saldiri_bekleme * 0.7
+			_hamle_sonra = 0.3
+			animasyon_oyna("hurt", 0.3)
+		else:
+			_geri_itilme *= 0.25
+	if gorsel == null or olu:
+		return
+	if not gorsel.has_meta("darbe_olcegi"):
+		gorsel.set_meta("darbe_olcegi", gorsel.scale)
+	var o: Vector2 = gorsel.get_meta("darbe_olcegi")
+	gorsel.scale = o * (Vector2(1.28, 0.76) if agir else Vector2(1.15, 0.87))
+	var tw := gorsel.create_tween()
+	tw.tween_property(gorsel, "scale", o, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Menzildeyse ve bekleme bittiyse hedefe vurur ya da hamleye hazırlanır; başladıysa true.
+## aninda: kendi hazırlığı olan atılma ve hücumlar beklemeden vurur.
+func temas_saldirisi(hedef: Node2D, taban: float, menzil: float = -1.0, aninda := false) -> bool:
 	if hedef == null or taban <= 0.0 or _saldiri_kalan > 0.0:
 		return false
 	var m := temas_mesafesi if menzil < 0.0 else menzil
 	if global_position.distance_to(hedef.global_position) > m:
 		return false
+	if saldiri_hazirligi > 0.0 and not aninda and not dost:
+		_hamleye_basla(hedef, taban, m)
+		return true
 	_saldiri_kalan = saldiri_bekleme
 	_saldiri_animasyonu(hedef)
 	hasar_ver(hedef, taban)

@@ -76,7 +76,7 @@ func _ai(delta: float) -> void:
 			_alfa_ayarla(lerpf(1.0, gorunmez_alfa, clampf((d - 16.0) / belirme_mesafesi, 0.0, 1.0)))
 			if _demiri_goruyor_mu(kam, d):
 				_geri_cekil()
-			elif d <= temas_mesafesi and _yakalama_kalan <= 0.0:
+			elif d <= temas_mesafesi and _yakalama_kalan <= 0.0 and not (kam is KamOyuncu and kam.kaciniyor_mu()):
 				_yakala(kam)
 		Durum.YAKALAMA:
 			velocity = Vector2.ZERO

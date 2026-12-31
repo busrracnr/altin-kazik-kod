@@ -200,6 +200,7 @@ func vur(k: Kiyand) -> void:
 	if k.durum == Kiyand.Durum.YEM:
 		yan = oy.geyik.global_position.direction_to(k.global_position)
 	kam.global_position = k.global_position + yan * 24.0
+	kam.yone_bak(-yan)
 	kam._vurus_kalan = 0.0
 	kam.vur()
 	await bekle(0.35)
@@ -247,6 +248,7 @@ func kiyand() -> void:
 	kam._hasar_kesri = 0.0
 	kam._vurus_kalan = 0.0
 	v.set_hp(v.azami_can)
+	kam.yone_bak(Vector2.UP)
 	kam.vur()
 	await bekle(0.12)
 	d("karsilandi" in olaylar and v.can == v.azami_can, "tam anında savurma hücumu karşıladı")

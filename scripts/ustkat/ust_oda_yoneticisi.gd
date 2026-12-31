@@ -299,6 +299,7 @@ func _boss_dogur(d: UstDusman, yer: Vector2) -> void:
 	d.seviye = dusman_seviyesi()
 	d.azami_can = maxi(roundi(d.azami_can * dusman_can_carpani), 1)
 	_olaylari_uygula(d)
+	d.saldiri_hazirligi = 0.0  # üst katların düşmanları kendi hazırlıklarını yönetir
 	d.alan = alan
 	d.position = alan.icine_al(yer, 24.0)
 	d.oldu.connect(_boss_dustu)

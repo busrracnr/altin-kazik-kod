@@ -61,6 +61,29 @@ var _dokunulmaz_kalan := 0.0
 ## Düşman vuruşlarının henüz 1 cana ulaşmamış kesri.
 var _hasar_kesri := 0.0
 var _vurus_efekti := 0.0
+## Üçlü dizi: iki hafif vuruş, sonra ağır bir bitiriş. Ara uzarsa baştan başlar.
+const KOMBO_HASARI: Array[float] = [1.0, 1.0, 1.8]
+const KOMBO_ARASI := 0.45
+const BITIRIS_BEKLEME := 1.9
+## Kargı, vurus_menzili'nden bu kadar ileri uzanır (yalnız öne vurduğu için).
+const KARGI_PAYI := 10.0
+const ATILMA_SURESI := 0.16
+const ATILMA_HIZI := 430.0
+const ATILMA_BEKLEME := 0.9
+const KACINMA_SURESI := 0.32
+var _kombo := 0
+var _kombo_kalan := 0.0
+var _vurus_toplam := 0.35
+var _kargi_yonu := Vector2.RIGHT
+var _atilma_kalan := 0.0
+var _atilma_bekleme := 0.0
+var _kacinma_kalan := 0.0
+var _atilma_yonu := Vector2.RIGHT
+var _hayalet_kalan := 0.0
+var _icinden_gecilen: Array[Node] = []
+## İsabet anında kamın ve düşmanın kısacık donması (sn).
+var _donma := 0.0
+var _sarsinti := 0.0
 ## Sarı Albıs büyüsü: kalan süre boyunca yön girdisi ters.
 var _ters_kalan := 0.0
 ## Kızıl Albıs yakalaması: kalan süre boyunca kam yürüyemez.
@@ -101,6 +124,9 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	# Kuşbakışı oyunda zemin yoktur: değdiği gövde "hareketli zemin" sayılıp onu sürüklemesin.
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	wall_min_slide_angle = 0.0
 	if sekiz_yonlu:
 		_yeni_gorseli_kur()
 	toz = KosuTozu.ekle(self, Vector2(0.0, -1.0))
@@ -207,7 +233,13 @@ var zemin_carpani := 1.0
 
 ## Alt sınıflar istedikleri hızı buradan geçirir.
 func zemin_hizi(istenen: Vector2, delta: float) -> Vector2:
+	if _atilma_kalan > 0.0:
+		return _atilma_yonu * ATILMA_HIZI * maxf(zemin_carpani, 0.7)
+	if _donma > 0.0:
+		return Vector2.ZERO
 	istenen *= zemin_carpani
+	if vuruyor_mu():
+		istenen *= 0.45  # vururken ayağı yere basar
 	return istenen if kaygan_ivme <= 0.0 else velocity.move_toward(istenen, kaygan_ivme * delta)
 
 
@@ -237,6 +269,12 @@ func _hareket_girdisi() -> Vector2:
 
 
 func _process(delta: float) -> void:
+	_atilmayi_isle(delta)
+	_sarsintiyi_isle(delta)
+	if _donma > 0.0:
+		_donma -= delta
+	if _vurus_gorseli != null:
+		_vurus_gorseli.speed_scale = 0.0 if _donma > 0.0 else 1.0
 	if _hasar_kalan >= 0.0:
 		_hasar_kalan -= delta
 		if _hasar_kalan < 0.0:
@@ -267,9 +305,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Dokunmadan türeyen fare olayı vuruş sayılmaz: telefonda VUR düğmesi var.
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION:
 		vur_mu = true
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		atil()
+		get_viewport().set_input_as_handled()
+		return
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_SPACE:
 			vur_mu = true
+		elif event.physical_keycode == KEY_SHIFT:
+			atil()
+			get_viewport().set_input_as_handled()
+			return
 		elif event.physical_keycode == KEY_E:
 			etkiles()
 			get_viewport().set_input_as_handled()
@@ -298,11 +344,15 @@ func hasar_hesapla(hedef: Node) -> int:
 ## verilir. Dönüş: hemen verilen hasarda isabet sayısı, gecikmeli vuruşta 0
 ## (isabet, hasar karesinde vurus_isabet_etti ile duyurulur).
 func vur() -> int:
-	if olu or _vurus_kalan > 0.0:
+	if olu or _vurus_kalan > 0.0 or _atilma_kalan > 0.0:
 		return 0
-	_vurus_kalan = vurus_bekleme
+	_kargi_yonunu_sec()
+	_kombo = _kombo % KOMBO_HASARI.size() + 1 if _kombo_kalan > 0.0 else 1
+	_vurus_toplam = vurus_bekleme * (BITIRIS_BEKLEME if bitiris_mi() else 1.0)
+	_vurus_kalan = _vurus_toplam
+	_kombo_kalan = _vurus_toplam + KOMBO_ARASI
 	_vurus_efekti = 0.15
-	Ses.cal("savur")
+	Ses.cal("savur", 0.8 if bitiris_mi() else 1.0 + 0.08 * (_kombo - 1))
 	var gecikme := _vurus_gorselini_oynat()
 	queue_redraw()
 	if gecikme <= 0.0:
@@ -311,37 +361,212 @@ func vur() -> int:
 	return 0
 
 
-## Hasar karesi: menzildeki düşmanlara ve tarafsız varlıklara vurur, temas noktasında
-## vuruş efekti çıkar. Kaç hedefe isabet ettiğini döndürür.
+## Üç vuruşluk dizinin sonuncusu mu: ağırdır, sersemletir, ardından kam bir an açık kalır.
+func bitiris_mi() -> bool:
+	return _kombo == KOMBO_HASARI.size()
+
+
+## Hasar karesi: kargının önündeki düşmanlara ve tarafsız varlıklara vurur, temas noktasında
+## vuruş efekti çıkar. Arkadakilere değmez. Kaç hedefe isabet ettiğini döndürür.
 func _vurusu_uygula() -> int:
 	_hasar_kalan = -1.0
 	if olu:
 		return 0
+	var agir := bitiris_mi()
+	if get_parent() != null:
+		KargiIzi.cikar(get_parent(), position + Vector2(0.0, _olcu().y - _boy() * 0.38), _kargi_yonu, _kargi_erimi(), agir)
 	var isabet := 0
 	for d in get_tree().get_nodes_in_group("dusmanlar"):
-		if d is Dusman and not d.olu and d.global_position.distance_to(global_position) <= vurus_menzili + (d.vurulma_payi() if d is EnemyBase else 0.0):
-			d.hasar_al(hasar_hesapla(d), global_position)
+		if d is Dusman and not d.olu and kargi_deger_mi(d, d.vurulma_payi() if d is EnemyBase else 0.0):
+			var once: int = d.can
+			d.hasar_al(maxi(roundi(hasar_hesapla(d) * KOMBO_HASARI[_kombo - 1]), 1), global_position)
+			d.darbe_hissi(_kargi_yonu, agir)
 			_vurus_efekti_cikar(d)
+			if d.can < once and get_parent() != null:
+				var boy: float = d.gorunen_boy() if d.has_method("gorunen_boy") else 30.0
+				HasarYazisi.cikar(get_parent(), d.position + Vector2(0, -boy * 0.8), once - d.can, agir, signf(_kargi_yonu.x))
 			isabet += 1
 			if d.olu:
 				dusman_oldurdu.emit(d)
 	for t in get_tree().get_nodes_in_group("tarafsizlar"):
-		if t is Node2D and t.has_method("kamdan_darbe") and t.global_position.distance_to(global_position) <= vurus_menzili:
+		if t is Node2D and t.has_method("kamdan_darbe") and kargi_deger_mi(t, 4.0):
 			t.kamdan_darbe(hasar_hesapla(t), silah_malzemesi, global_position)
 			_vurus_efekti_cikar(t)
 			isabet += 1
 	for c in get_tree().get_nodes_in_group("kesilebilir"):
-		if c is Cali and c.global_position.distance_to(global_position) <= vurus_menzili + c.taban_yaricapi and c.hasar_al(1, global_position):
+		if c is Cali and kargi_deger_mi(c, c.taban_yaricapi) and c.hasar_al(1, global_position):
 			_vurus_efekti_cikar(c)
 			isabet += 1
 	if isabet > 0:
-		Ses.cal("isabet")
+		Ses.cal("isabet", 0.8 if agir else 1.0)
+		_donma = 0.1 if agir else 0.05
+		sarsil(5.0 if agir else 2.0)
 		vurus_isabet_etti.emit(isabet)
 	return isabet
 
 
+# ---------------------------------------------------------------- yön, atılma, vuruş hissi
+
+func _kargi_erimi() -> float:
+	return vurus_menzili + KARGI_PAYI + (8.0 if bitiris_mi() else 0.0)
+
+
+## Kargının uzandığı şerit bu düğüme değiyor mu? pay: gövdesinin genişliği.
+func kargi_deger_mi(n: Node2D, pay := 0.0) -> bool:
+	var f := n.global_position - global_position
+	var ileri := f.dot(_kargi_yonu)
+	return ileri > -2.0 and ileri <= _kargi_erimi() + pay and absf(f.cross(_kargi_yonu)) <= 12.0 + pay + maxf(ileri, 0.0) * 0.45
+
+
+## Kamın baktığı yön (ekranda, birim vektör).
+func bakis_vektoru() -> Vector2:
+	if not sekiz_yonlu:
+		return Vector2.LEFT if sola_bakiyor_mu() else Vector2.RIGHT
+	var v := Vector2.from_angle(YONLER.find(_yon_adi) * PI / 4.0)
+	return Vector2(v.x, v.y * 0.65).normalized()
+
+
+## Kamı ekrandaki bu yöne çevirir.
+func yone_bak(yon: Vector2) -> void:
+	if yon == Vector2.ZERO:
+		return
+	if sekiz_yonlu:
+		_yon_adi = YONLER[posmod(roundi(Vector2(yon.x, yon.y / 0.65).angle() / (PI / 4.0)), 8)]
+	else:
+		bak(yon.x < 0.0)
+	_kargi_yonu = bakis_vektoru()
+
+
+## Vuruş nereye gider? Yön basılıysa oraya, değilse baktığı yere. O yönün önündeki en yakın hedefe
+## hafifçe döner; arkasındakine dönmez, oyuncu önce kamı çevirmelidir.
+func _kargi_yonunu_sec() -> void:
+	var girdi := _hareket_girdisi()
+	var sinir := deg_to_rad(80.0)
+	if girdi != Vector2.ZERO:
+		yone_bak(Vector2(girdi.x, girdi.y * 0.65))
+		sinir = deg_to_rad(50.0)
+	elif _yakali_kalan > 0.0:
+		sinir = PI  # tutulmuşken dönemez: kendisini tutana vurur
+	_kargi_yonu = bakis_vektoru()
+	var en_iyi := Vector2.ZERO
+	var en_kisa := INF
+	for g in ["dusmanlar", "tarafsizlar", "kesilebilir"]:
+		for n in get_tree().get_nodes_in_group(g):
+			if not n is Node2D or ("olu" in n and n.olu) or ("kesik" in n and n.kesik):
+				continue
+			var f: Vector2 = (n as Node2D).global_position - global_position
+			var pay: float = n.vurulma_payi() if n is EnemyBase else 4.0
+			if f.length() < minf(en_kisa, _kargi_erimi() + pay) and f != Vector2.ZERO and absf(_kargi_yonu.angle_to(f)) <= sinir:
+				en_kisa = f.length()
+				en_iyi = f.normalized()
+		if en_iyi != Vector2.ZERO:
+			break  # önce düşman, sonra tarafsız, en son çalı
+	if en_iyi != Vector2.ZERO:
+		yone_bak(en_iyi)
+		_kargi_yonu = en_iyi
+
+
+## Atılma: yürüdüğü (duruyorsa baktığı) yöne kısa, hızlı bir sıçrayış. Sürerken hasar almaz,
+## tutulmaz, düşmanların arasından geçer.
+func atil() -> bool:
+	if olu or not savas_acik or _atilma_bekleme > 0.0 or _yakali_kalan > 0.0 or girdi_kilitli():
+		return false
+	var girdi := _hareket_girdisi()
+	if girdi != Vector2.ZERO:
+		yone_bak(Vector2(girdi.x, girdi.y * 0.65))
+	_atilma_yonu = Vector2(girdi.x, girdi.y * 0.65).normalized() if girdi != Vector2.ZERO else bakis_vektoru()
+	_atilma_kalan = ATILMA_SURESI
+	_atilma_bekleme = ATILMA_BEKLEME
+	_kacinma_kalan = KACINMA_SURESI
+	_dokunulmaz_kalan = maxf(_dokunulmaz_kalan, KACINMA_SURESI)
+	_hayalet_kalan = 0.0
+	# Başlamış vuruş yarıda kesilir.
+	_hasar_kalan = -1.0
+	_donma = 0.0
+	_vurus_gorseli_bitti()
+	for d in get_tree().get_nodes_in_group("dusmanlar"):
+		if d is PhysicsBody2D and not d is Kiyand and not d in get_collision_exceptions():
+			add_collision_exception_with(d)
+			_icinden_gecilen.append(d)
+	Ses.cal("savur", 1.5)
+	return true
+
+
+func atiliyor_mu() -> bool:
+	return _atilma_kalan > 0.0
+
+
+## Atılmanın koruması sürüyor mu? Tutma, büyü ve kâbus bu sırada işlemez.
+func kaciniyor_mu() -> bool:
+	return _kacinma_kalan > 0.0
+
+
+## 0: yeni atıldı, 1: hazır.
+func atilma_hazirligi() -> float:
+	return 1.0 - clampf(_atilma_bekleme / ATILMA_BEKLEME, 0.0, 1.0)
+
+
+func _atilmayi_isle(delta: float) -> void:
+	_atilma_bekleme = maxf(_atilma_bekleme - delta, 0.0)
+	_kacinma_kalan = maxf(_kacinma_kalan - delta, 0.0)
+	_kombo_kalan = maxf(_kombo_kalan - delta, 0.0)
+	if _atilma_kalan > 0.0:
+		_atilma_kalan -= delta
+		_hayalet_kalan -= delta
+		if _hayalet_kalan <= 0.0:
+			_hayalet_kalan = 0.04
+			_hayalet_birak()
+	elif not _icinden_gecilen.is_empty():
+		for d in _icinden_gecilen:
+			if is_instance_valid(d):
+				remove_collision_exception_with(d)
+		_icinden_gecilen.clear()
+
+
+## Atılırken arkada kalan soluk siluet.
+func _hayalet_birak() -> void:
+	var g := _hareket_gorseli()
+	if g == null or g.sprite_frames == null or get_parent() == null:
+		return
+	var h := Sprite2D.new()
+	h.texture = g.sprite_frames.get_frame_texture(g.animation, g.frame)
+	h.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	h.position = position + g.position
+	h.offset = g.offset
+	h.scale = g.scale
+	h.flip_h = g.flip_h
+	h.modulate = Color(0.55, 0.85, 1.3, 0.55)
+	get_parent().add_child(h)
+	var tw := h.create_tween()
+	tw.tween_property(h, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(h.queue_free)
+
+
+## Kamerayı sarsar (piksel).
+func sarsil(guc: float) -> void:
+	_sarsinti = maxf(_sarsinti, guc)
+
+
+func _sarsintiyi_isle(delta: float) -> void:
+	if _sarsinti <= 0.0:
+		return
+	_sarsinti = maxf(_sarsinti - delta * 28.0, 0.0)
+	var k := get_viewport().get_camera_2d()
+	if k != null:
+		k.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)).round() * ceilf(_sarsinti) if _sarsinti > 0.0 else Vector2.ZERO
+
+
 ## E tuşu: menzildeki en yakın "etkilesimli" düğümün etkiles(kam) fonksiyonunu çağırır.
 func etkiles() -> bool:
+	var n := yakindaki_etkilesim()
+	if n == null:
+		return false
+	n.etkiles(self)
+	return true
+
+
+## Menzildeki en yakın etkileşilebilir düğüm; yoksa null.
+func yakindaki_etkilesim() -> Node2D:
 	var en_yakin: Node2D = null
 	var en_kisa := etkilesim_menzili
 	for n in get_tree().get_nodes_in_group("etkilesimli"):
@@ -352,16 +577,13 @@ func etkiles() -> bool:
 			if d <= en_kisa:
 				en_kisa = d
 				en_yakin = n
-	if en_yakin == null:
-		return false
-	en_yakin.etkiles(self)
-	return true
+	return en_yakin
 
 
 ## HUD'daki silah göstergesi: 0 yeni vurdu, 1 hazır. Kargının özel yeteneği (yere saplama)
 ## eklenince onun bekleme süresi buradan verilmeli.
 func silah_hazirligi() -> float:
-	return 1.0 - clampf(_vurus_kalan / maxf(vurus_bekleme, 0.01), 0.0, 1.0)
+	return 1.0 - clampf(_vurus_kalan / maxf(_vurus_toplam, 0.01), 0.0, 1.0)
 
 
 ## Ortak hasar fonksiyonu. kaynak: düşmanın konumu (Vector2) ya da düğümü; isteğe bağlı.
@@ -384,6 +606,7 @@ func hasar_al(miktar: int, kaynak = null) -> void:
 		_dokunulmaz_kalan = maxf(_dokunulmaz_kalan, kritik_dokunulmazlik_suresi)
 	hasar_aldi.emit(miktar, kalan)
 	Ses.cal("yara")
+	sarsil(5.0)
 	_yanip_son()
 	_geri_it(kaynak)
 	if kalan <= 0:
@@ -407,6 +630,8 @@ func kesirli_hasar_al(miktar: float, kaynak = null) -> void:
 
 ## Sarı Albıs büyüsü: kontroller süre boyunca ters döner.
 func kontrolleri_ters_cevir(sure: float) -> void:
+	if kaciniyor_mu():
+		return
 	_ters_kalan = maxf(_ters_kalan, sure)
 	_ters_toplam = _ters_kalan
 
@@ -432,6 +657,8 @@ func serbest_birak() -> void:
 
 ## Kara Albıs darbesi: kâbus (ekran kararması) sahneye bildirilir.
 func kabus_gor(sure: float) -> void:
+	if kaciniyor_mu():
+		return
 	_kabus_kalan = maxf(_kabus_kalan, sure)
 	_kabus_toplam = _kabus_kalan
 	kabus_basladi.emit(sure)
@@ -582,6 +809,7 @@ func sola_bakiyor_mu() -> bool:
 
 ## Kamı sağa / sola çevirir.
 func bak(sola: bool) -> void:
+	_kargi_yonu = Vector2.LEFT if sola else Vector2.RIGHT
 	if sekiz_yonlu:
 		_yon_adi = "bati" if sola else "dogu"
 		return
