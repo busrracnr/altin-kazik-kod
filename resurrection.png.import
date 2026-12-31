@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbxyobh5sxfx3"
-path="res://.godot/imported/resurrection.png-0e8b452a9707772fce77c08495ae5653.ctex"
+path="res://.godot/imported/resurrection.png-bfd3a6164c2a9dba53922f61ec1a1f25.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/resurrection.png"
-dest_files=["res://.godot/imported/resurrection.png-0e8b452a9707772fce77c08495ae5653.ctex"]
+source_file="res://resurrection.png"
+dest_files=["res://.godot/imported/resurrection.png-bfd3a6164c2a9dba53922f61ec1a1f25.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://py0a4wr5orye"
-path="res://.godot/imported/gecis_kapisi.png-22f70a7e308c8fa949e6fc0c098c1623.ctex"
+path="res://.godot/imported/gecis_kapisi.png-051794f5503ed5ddb8f64753ad496257.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/gecis_kapisi.png"
-dest_files=["res://.godot/imported/gecis_kapisi.png-22f70a7e308c8fa949e6fc0c098c1623.ctex"]
+source_file="res://gecis_kapisi.png"
+dest_files=["res://.godot/imported/gecis_kapisi.png-051794f5503ed5ddb8f64753ad496257.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1xwlm41br6tf"
-path="res://.godot/imported/arkaplan.png-1375780440380ed6aaa3e4789c669f6f.ctex"
+path="res://.godot/imported/arkaplan.png-dc918487590381d80baea6510e0717b2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/arkaplan.png"
-dest_files=["res://.godot/imported/arkaplan.png-1375780440380ed6aaa3e4789c669f6f.ctex"]
+source_file="res://arkaplan.png"
+dest_files=["res://.godot/imported/arkaplan.png-dc918487590381d80baea6510e0717b2.ctex"]
 
 [params]
 

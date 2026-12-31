@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c74hysulolgll"
-path="res://.godot/imported/fog.png-0298ca6fc9e4ad2d015b01628b131624.ctex"
+path="res://.godot/imported/fog.png-f3e61c4df416bd51f323fad28350212d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/fog.png"
-dest_files=["res://.godot/imported/fog.png-0298ca6fc9e4ad2d015b01628b131624.ctex"]
+source_file="res://fog.png"
+dest_files=["res://.godot/imported/fog.png-f3e61c4df416bd51f323fad28350212d.ctex"]
 
 [params]
 

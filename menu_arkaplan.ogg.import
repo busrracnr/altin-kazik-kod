@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://c4mwhqdpg1a45"
-path="res://.godot/imported/menu_arkaplan.ogg-cb68ce28a35b8b09f1237d2a6a52b764.oggvorbisstr"
+path="res://.godot/imported/menu_arkaplan.ogg-8420143d330ab1b20746ef6896bbc85b.oggvorbisstr"
 
 [deps]
 
-source_file="res://Assets/menu_arkaplan.ogg"
-dest_files=["res://.godot/imported/menu_arkaplan.ogg-cb68ce28a35b8b09f1237d2a6a52b764.oggvorbisstr"]
+source_file="res://menu_arkaplan.ogg"
+dest_files=["res://.godot/imported/menu_arkaplan.ogg-8420143d330ab1b20746ef6896bbc85b.oggvorbisstr"]
 
 [params]
 

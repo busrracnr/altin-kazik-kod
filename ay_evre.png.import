@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fxpew6odkxgs"
-path="res://.godot/imported/ay_evre.png-51699a0d31873626ed4f5bbdf1e863d5.ctex"
+path="res://.godot/imported/ay_evre.png-c325ce20831e1e5d303f127a8f3599c1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ay_evre.png"
-dest_files=["res://.godot/imported/ay_evre.png-51699a0d31873626ed4f5bbdf1e863d5.ctex"]
+source_file="res://ay_evre.png"
+dest_files=["res://.godot/imported/ay_evre.png-c325ce20831e1e5d303f127a8f3599c1.ctex"]
 
 [params]
 

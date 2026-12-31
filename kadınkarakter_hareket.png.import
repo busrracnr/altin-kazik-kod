@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e8jrg2n53bs"
-path="res://.godot/imported/kadınkarakter_hareket.png-c8cd892c9b76e99c26e53ead6df16bfb.ctex"
+path="res://.godot/imported/kadınkarakter_hareket.png-fea721c5758a49e5121904e29d139036.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/kadınkarakter_hareket.png"
-dest_files=["res://.godot/imported/kadınkarakter_hareket.png-c8cd892c9b76e99c26e53ead6df16bfb.ctex"]
+source_file="res://kadınkarakter_hareket.png"
+dest_files=["res://.godot/imported/kadınkarakter_hareket.png-fea721c5758a49e5121904e29d139036.ctex"]
 
 [params]
 

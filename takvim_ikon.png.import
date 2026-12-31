@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlswh44rslumg"
-path="res://.godot/imported/takvim_ikon.png-a617f40b9936cd4d5e2ea386452840af.ctex"
+path="res://.godot/imported/takvim_ikon.png-2488de4450a3415971b1e5e3e839252a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/takvim_ikon.png"
-dest_files=["res://.godot/imported/takvim_ikon.png-a617f40b9936cd4d5e2ea386452840af.ctex"]
+source_file="res://takvim_ikon.png"
+dest_files=["res://.godot/imported/takvim_ikon.png-2488de4450a3415971b1e5e3e839252a.ctex"]
 
 [params]
 

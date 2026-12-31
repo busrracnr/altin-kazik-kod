@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d25prpy0v4vec"
-path="res://.godot/imported/yazi_arkaplan.png-5c5040bfe6a32745b8ab5fa8a8a1fbc9.ctex"
+path="res://.godot/imported/yazi_arkaplan.png-d1d242b4beea925d20f62a8c612445a0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/yazi_arkaplan.png"
-dest_files=["res://.godot/imported/yazi_arkaplan.png-5c5040bfe6a32745b8ab5fa8a8a1fbc9.ctex"]
+source_file="res://yazi_arkaplan.png"
+dest_files=["res://.godot/imported/yazi_arkaplan.png-d1d242b4beea925d20f62a8c612445a0.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cl0gdot2okr5s"
-path="res://.godot/imported/buton_type.png-bd97ebc1d2c5a48e8099f6628c409ea3.ctex"
+path="res://.godot/imported/buton_type.png-f0adb16e16f2962defda90f893187b2a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/buton_type.png"
-dest_files=["res://.godot/imported/buton_type.png-bd97ebc1d2c5a48e8099f6628c409ea3.ctex"]
+source_file="res://buton_type.png"
+dest_files=["res://.godot/imported/buton_type.png-f0adb16e16f2962defda90f893187b2a.ctex"]
 
 [params]
 

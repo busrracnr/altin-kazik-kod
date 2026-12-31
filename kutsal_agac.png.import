@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cn5es1a6367wv"
-path="res://.godot/imported/kutsal_agac.png-07a8de0deab800c057ea75800a290b14.ctex"
+path="res://.godot/imported/kutsal_agac.png-6ec429ec99012c47bd0fbbcfb904816b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Terrain/free-isometric-terrain-nature-tiles/kutsal_agac.png"
-dest_files=["res://.godot/imported/kutsal_agac.png-07a8de0deab800c057ea75800a290b14.ctex"]
+source_file="res://kutsal_agac.png"
+dest_files=["res://.godot/imported/kutsal_agac.png-6ec429ec99012c47bd0fbbcfb904816b.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3n636fn88bp6"
-path="res://.godot/imported/OCAK.PNG-264316c5546097b36ce4a23e2c600b97.ctex"
+path="res://.godot/imported/OCAK.PNG-9d6464a16c2772a888c93e6a2099660f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/OCAK.PNG"
-dest_files=["res://.godot/imported/OCAK.PNG-264316c5546097b36ce4a23e2c600b97.ctex"]
+source_file="res://OCAK.PNG"
+dest_files=["res://.godot/imported/OCAK.PNG-9d6464a16c2772a888c93e6a2099660f.ctex"]
 
 [params]
 
