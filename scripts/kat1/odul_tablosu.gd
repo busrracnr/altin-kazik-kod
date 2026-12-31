@@ -29,6 +29,8 @@ const TERAZI_LANET := -10
 
 static func baslik(tip: int) -> String:
 	match tip:
+		OdaYoneticisi.Tip.SAVAS:
+			return "Ganimet"
 		OdaYoneticisi.Tip.SUNAK:
 			return "Sunak"
 		OdaYoneticisi.Tip.OCAK:
@@ -48,6 +50,8 @@ static func baslik(tip: int) -> String:
 
 static func aciklama(tip: int, veri: Node) -> String:
 	match tip:
+		OdaYoneticisi.Tip.SAVAS:
+			return "Düşmanların ardında bir şeyler kalmış. Birini al."
 		OdaYoneticisi.Tip.SUNAK:
 			return "Taşın üstünde üç ateş yanıyor, üç ses adını biliyor. Yalnızca birine eğilebilirsin."
 		OdaYoneticisi.Tip.OCAK:
@@ -71,6 +75,9 @@ static func aciklama(tip: int, veri: Node) -> String:
 static func secenekler(tip: int, veri: Node) -> Array[Dictionary]:
 	var s: Array[Dictionary] = []
 	var kadeh := _var_mi(veri, KAFATASI_KADEH)
+	if veri != null and veri.harita_karisik and tip in [OdaYoneticisi.Tip.SUNAK, OdaYoneticisi.Tip.ELIT, OdaYoneticisi.Tip.BOSS, OdaYoneticisi.Tip.SAVAS]:
+		s = _karisik(tip, veri)
+		return s
 	match tip:
 		OdaYoneticisi.Tip.SUNAK:
 			s.append({"kimlik": "umay", "metin": "Umay'ın beşiği", "aciklama": "Azami can +5, can dolar", "terazi": TERAZI_SUNAK})
@@ -88,7 +95,7 @@ static func secenekler(tip: int, veri: Node) -> Array[Dictionary]:
 				s.append({"kimlik": "nazar", "metin": "Korunma dileği", "aciklama": "Nazar Boncuğu: her odada ilk darbeyi karşılar, 5 darbede kırılır"})
 			if _var_mi(veri, KIYRA_BEZI):
 				s.append({"kimlik": "dilek_yol", "metin": "Yol dileği (Kıyra Bezi)", "aciklama": "Kargı hasarı +1"})
-			if veri != null and veri.has_method("yetenek_var_mi") and not veri.yetenek_var_mi(YILDIZ_BILGISI):
+			if veri != null and veri.has_method("yetenek_var_mi") and not veri.yetenek_var_mi(YILDIZ_BILGISI) and not GokHaritasi.var_mi(veri, "yildiz_bilgisi"):
 				s.append({"kimlik": "dilek_yildiz", "metin": "Yıldız dileği", "aciklama": "Yıldız Bilgisi: haritada komşu odalar görünür"})
 		OdaYoneticisi.Tip.ELIT:
 			s.append({"kimlik": "kurt_disi", "metin": KURT_DISI, "aciklama": "Kargı hasarı +%15"})
@@ -121,6 +128,60 @@ static func secenekler(tip: int, veri: Node) -> Array[Dictionary]:
 	return s
 
 
+## Havuzdan gelen seçenekler: sunakta iki Ak, bir Kara lütuf karışık sırada; ganimette dövüşü
+## değiştiren eşyalar (SavasEtkileri) ve bir sayı eşyası. Alınmış eşya yeniden çıkmaz.
+static func _karisik(tip: int, veri: Node) -> Array[Dictionary]:
+	var s: Array[Dictionary] = []
+	if tip == OdaYoneticisi.Tip.SUNAK:
+		var ak: Array = [
+			{"kimlik": "umay", "metin": "Umay'ın beşiği", "aciklama": "Azami can +5, can dolar"},
+			{"kimlik": "kizagan", "metin": "Kızagan'ın kalkanı", "aciklama": "Kargı hasarı +1"},
+			{"kimlik": "ulgen", "metin": "Ülgen'in nefesi", "aciklama": "Zırh +1"},
+			{"kimlik": "ayisit", "metin": "Ayısıt'ın sütü", "aciklama": "Azami can +8"}]
+		var kara: Array = [
+			{"kimlik": "kara_pakt", "metin": "Karaş Han'ın eli", "aciklama": "Kargı hasarı ×1.5, azami can −5"},
+			{"kimlik": "erlik_tilsimi", "metin": "Erlik'in tılsımı", "aciklama": "Kargı hasarı +2, azami can −6"}]
+		ak.shuffle()
+		kara.shuffle()
+		for o in [ak[0], ak[1], kara[0]]:
+			o["terazi"] = TERAZI_SUNAK if o != kara[0] else -TERAZI_SUNAK
+			s.append(o)
+		s.shuffle()
+	else:
+		s = dovus_esyalari(veri, 1 if tip == OdaYoneticisi.Tip.SAVAS else 2)
+		var havuz: Array = []
+		if tip == OdaYoneticisi.Tip.SAVAS:
+			for ad in ["Baykuş Pençesi", "Ardıç Dalı", "Koç Boynuzu", "Kurt Çenesi", "Süt Kâsesi"]:
+				havuz.append({"kimlik": "ust", "metin": ad, "aciklama": UstOduller.ESYALAR[ad]["soz"]})
+			s.append({"kimlik": "ganimet_can", "metin": "Şifalı ot", "aciklama": "Azami canının %35'i yenilenir"})
+		else:
+			havuz = [
+				{"kimlik": "kurt_disi", "metin": KURT_DISI, "aciklama": "Kargı hasarı +%15"},
+				{"kimlik": "cingirak", "metin": BAKIR_CINGIRAK, "aciklama": "Zırh +1"},
+				{"kimlik": "nazar", "metin": NAZAR_BONCUGU, "aciklama": "Her odada ilk darbeyi karşılar, 5 darbede kırılır"}]
+			if tip == OdaYoneticisi.Tip.ELIT:
+				havuz.append({"kimlik": "kafatasi", "metin": KAFATASI_KADEH, "aciklama": "Her öldürmede +1 can; ocaklar iyileştirmez", "terazi": TERAZI_LANET})
+				havuz.append({"kimlik": "kurek_kemigi", "metin": KUREK_KEMIGI, "aciklama": "Haritada bütün kat görünür"})
+				havuz.append({"kimlik": "kiyra_bezi", "metin": KIYRA_BEZI, "aciklama": "Kıyra Ağacı'nda bir dilek daha"})
+		havuz = havuz.filter(func(o: Dictionary) -> bool: return not _var_mi(veri, o["metin"]))
+		havuz.shuffle()
+		s.append_array(havuz.slice(0, 1) if not havuz.is_empty() else [{"kimlik": "dilek_bolluk", "metin": "Kut ışığı", "aciklama": "+10 Kut"}])
+	for o in s:
+		o["terazi"] = int(o.get("terazi", 0))
+		o["aktif"] = true
+	return s
+
+
+## Kamda olmayan dövüş eşyalarından rastgele adet tane.
+static func dovus_esyalari(veri: Node, adet: int) -> Array[Dictionary]:
+	var adlar: Array = SavasEtkileri.LISTE.keys().filter(func(ad: String) -> bool: return not _var_mi(veri, ad))
+	adlar.shuffle()
+	var s: Array[Dictionary] = []
+	for ad in adlar.slice(0, adet):
+		s.append({"kimlik": "dovus", "metin": ad, "aciklama": SavasEtkileri.LISTE[ad], "aktif": true, "terazi": 0})
+	return s
+
+
 static func _var_mi(veri: Node, ad: String) -> bool:
 	return veri != null and veri.has_method("esya_var_mi") and bool(veri.esya_var_mi(ad))
 
@@ -138,6 +199,22 @@ static func uygula(secenek: Dictionary, veri: Node) -> String:
 			return "Akçan yetmiyor."
 		veri.akca_ekle(-fiyat)
 	match str(secenek.get("kimlik", "")):
+		"dovus":
+			veri.esya_ekle(str(secenek["metin"]))
+		"ust":
+			return UstOduller.uygula(secenek, veri)
+		"ganimet_can":
+			veri.heal_kam(ceili(veri.azami_can * 0.35), &"ocak")
+		"ulgen":
+			veri.zirh += 1
+			veri.esya_ekle("Ülgen'in Nefesi")
+		"ayisit":
+			veri.azami_can_degistir(8)
+			veri.esya_ekle("Ayısıt'ın Sütü")
+		"erlik_tilsimi":
+			veri.hasar_bonusu += 2
+			veri.azami_can_degistir(-6)
+			veri.esya_ekle("Erlik'in Tılsımı")
 		"umay":
 			veri.azami_can_degistir(5)
 			veri.can_doldur(&"umay")

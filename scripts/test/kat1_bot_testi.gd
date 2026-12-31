@@ -43,6 +43,11 @@ func _initialize() -> void:
 			var g := OS.get_environment("BOT_YILDIZ").split(",")
 			v.aktif_takimyildiz = g[0]
 			v.secilen_ay_evresi = int(g[1])
+	# Oyundaki gibi karışık harita ve ödüller; BOT_AGAC: ağaçta yanan yıldızlar ("hepsi" ya da "a,b").
+	v.harita_karisik = not OS.has_environment("BOT_SABIT")
+	if OS.has_environment("BOT_AGAC"):
+		var agac := OS.get_environment("BOT_AGAC")
+		v.yildizlar.assign(GokHaritasi.YILDIZLAR.keys() if agac == "hepsi" else Array(agac.split(",")))
 	change_scene_to_file("res://scenes/kat_1.tscn")
 	await create_timer(0.8).timeout
 	s = current_scene
@@ -61,8 +66,8 @@ func _bitir(sonuc: String) -> void:
 		return
 	bitti = true
 	satirlar.append("%s:%.0f" % [son_oda, oda_suresi])
-	print("BOT %s · %.1f dk · alınan hasar %d (boss %d) · saplanma %d · can %d/%d · odalar(sn) %s" % [
-		sonuc, sure / 60.0, alinan, boss_hasari, saplanma, v.can, v.azami_can, " ".join(satirlar)])
+	print("BOT %s · %.1f dk · alınan hasar %d (boss %d) · saplanma %d · can %d/%d · kut %d · eşya %d · odalar(sn) %s" % [
+		sonuc, sure / 60.0, alinan, boss_hasari, saplanma, v.can, v.azami_can, v.kut, SavasEtkileri.LISTE.keys().filter(func(e): return v.esya_var_mi(e)).size(), " ".join(satirlar)])
 	quit(0 if sonuc != "TAKILDI" else 1)
 
 

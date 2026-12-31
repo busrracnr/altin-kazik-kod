@@ -149,10 +149,17 @@ var boss_adi := "Kıyand"
 var olmayan_olaylar: Array = []
 ## Oda, kam öldükten sonra kayıttan mı kuruldu (oda_basladi dinleyicileri için)?
 var kayittan := false
+## Bu katın haritasını kuran sayı (HaritaKaristir); 0: karışmamış.
+var tohum := 0
 
 
 ## kayit: OyunVerisi.dirilisi_tuket'ten gelir; boşsa kat baştan başlar.
 func baslat(kayit: Dictionary = {}) -> void:
+	var veri := get_node_or_null("/root/OyunVerisi")
+	if kayit.has("room_id"):
+		tohum = int(kayit.get("tohum", 0))
+	elif veri != null and veri.harita_karisik:
+		tohum = randi_range(1, 1 << 30)
 	_haritayi_kur()
 	for k in kapilar:
 		if not k.gecildi.is_connected(_kapidan_gecildi):
@@ -169,7 +176,7 @@ func baslat(kayit: Dictionary = {}) -> void:
 func _haritayi_kur() -> void:
 	var v := get_node_or_null("/root/OyunVerisi")
 	kat_hasar_carpani = 1.0
-	harita = Kat1Haritasi.kur(v != null and v.yil_mi(v.YIL_KOY), v != null and v.yil_mi(v.YIL_LUU))
+	harita = Kat1Haritasi.kur(v != null and v.yil_mi(v.YIL_KOY), v != null and v.yil_mi(v.YIL_LUU), tohum)
 	gecmis.clear()
 	ziyaret.clear()
 	bitenler.clear()
@@ -194,7 +201,7 @@ func oda_bilinir_mi(id: String) -> bool:
 		return true
 	if int(harita[id]["tip"]) in [Tip.BOSS, Tip.KERVAN, Tip.LUU]:
 		return true
-	return id in komsular(konum) and _var_mi("yetenek_var_mi", OdulTablosu.YILDIZ_BILGISI)
+	return id in komsular(konum) and (_var_mi("yetenek_var_mi", OdulTablosu.YILDIZ_BILGISI) or GokHaritasi.var_mi(get_node_or_null("/root/OyunVerisi"), "yildiz_bilgisi"))
 
 
 func _harita_acik_mi() -> bool:
@@ -557,6 +564,8 @@ func _oda_temizlendi() -> void:
 	oda_temizlendi.emit(sira)
 	if oda_tipi() == Tip.ELIT:
 		secim_istendi.emit(Tip.ELIT)
+	elif oda_tipi() == Tip.SAVAS and oda().get("esya", false):
+		secim_istendi.emit(Tip.SAVAS)
 	elif oda_tipi() != Tip.BOSS:
 		_kapiyi_ac()
 
@@ -603,6 +612,7 @@ func _giris_kaydet(giris: Vector2) -> void:
 		"entry_hp": v.can,
 		"entry_max_hp": v.azami_can,
 		"gok_olayi": gok_olayi,
+		"tohum": tohum,
 	}
 	_ilerlemeyi_kaydet()
 

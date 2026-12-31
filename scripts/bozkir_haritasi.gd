@@ -429,7 +429,8 @@ func _kutsal_agac_butonunu_olustur() -> void:
 
 	on.add_child(btn)
 	get_node("Dunya").add_child(govde)
-	EtkilesimIsareti.ekle(govde, Vector2(0.0, -58.0), "Kutsal Ağaç").menzil = ETKILESIM_MENZILI + 25.0
+	var yildiz := GokHaritasi.yakilabilir(get_node_or_null("/root/OyunVerisi"))
+	EtkilesimIsareti.ekle(govde, Vector2(0.0, -58.0), "Kutsal Ağaç" + (" · %d yıldız yakılabilir" % yildiz if yildiz > 0 else "")).menzil = ETKILESIM_MENZILI + 25.0
 
 
 func _on_kutsal_agac_pressed() -> void:

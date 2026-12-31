@@ -34,6 +34,10 @@ static func secenekler(kat: int, boss: bool, veri: Node) -> Array[Dictionary]:
 	for ad in HAVUZ["%d%s" % [kat, "b" if boss else "e"]]:
 		if veri == null or not veri.esya_var_mi(ad):
 			s.append({"kimlik": "ust", "metin": ad, "aciklama": ESYALAR[ad]["soz"], "aktif": true, "terazi": int(ESYALAR[ad].get("terazi", 0))})
+	if veri != null and veri.harita_karisik:
+		s.shuffle()
+		s = s.slice(0, 1)
+		s.append_array(OdulTablosu.dovus_esyalari(veri, 2))
 	if s.is_empty():
 		s.append({"kimlik": "dilek_bolluk", "metin": "Kut ışığı", "aciklama": "+10 Kut", "aktif": true, "terazi": 0})
 	return s

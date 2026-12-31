@@ -2,7 +2,7 @@ extends Node2D
 ## Kutsal Ağaç — Oba haritasındaki ağaca tıklayınca kam buraya ışınlanır.
 ## Sahne (scenes/kutsal_agac_ikinci_kisim.tscn): ArkaPlan (yeni_agac.png) · Sinir (yürünebilir alan)
 ## · Dunya (y_sort: Engeller [kayalar; araclar/engelleri_uret.py yazar], kam) · Kamera.
-## Arayüz (Bozkıra Dön, can çubuğu, İyileş) bu scriptte kurulur.
+## Arayüz (Bozkıra Dön, can çubuğu, İyileş, Gök Haritası) bu scriptte kurulur.
 ## İyileş: OyunVerisi.agacta_iyiles() — yalnızca kam öldükten sonra, her ölümde bir kez can
 ## verir (death_heal_pending). Başka zaman düğme kapalıdır.
 
@@ -27,6 +27,8 @@ var _iyiles_yazi: Label
 var _mesaj_label: Label
 var _mesaj_tween: Tween
 var _donuluyor := false
+var gok_haritasi: GokHaritasiEkrani
+var _harita_yazi: Label
 
 
 func _ready() -> void:
@@ -133,6 +135,9 @@ func _durumu_guncelle() -> void:
 	if _can_cubugu != null:
 		_can_cubugu.max_value = azami
 		_can_cubugu.value = can
+	if _harita_yazi != null:
+		var adet := GokHaritasi.yakilabilir(veri)
+		_harita_yazi.text = "Gök Haritası" + (" (%d)" % adet if adet > 0 else "")
 	if _can_label != null:
 		_can_label.text = "Can  %d / %d" % [can, azami]
 	if _iyiles_buton != null:
@@ -202,6 +207,23 @@ func _arayuzu_kur() -> void:
 	_iyiles_buton.offset_bottom = -12.0
 	_iyiles_buton.pressed.connect(iyiles)
 	katman.add_child(_iyiles_buton)
+
+	# İyileş'in üstü: Kut ile yıldız yakılan ekran.
+	var harita := _dilimli_buton("BtnGokHaritasi", "Gök Haritası", Vector2(140.0, 30.0))
+	_harita_yazi = harita.get_node("Yazi") as Label
+	_harita_yazi.add_theme_font_size_override("font_size", 13)
+	_harita_yazi.add_theme_color_override("font_color", Color(0.7, 0.92, 1.0))
+	harita.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	harita.offset_left = -150.0
+	harita.offset_right = -10.0
+	harita.offset_top = -80.0
+	harita.offset_bottom = -50.0
+	katman.add_child(harita)
+	gok_haritasi = GokHaritasiEkrani.new()
+	gok_haritasi.name = "GokHaritasi"
+	add_child(gok_haritasi)
+	harita.pressed.connect(gok_haritasi.ac)
+	gok_haritasi.yakildi.connect(func(_id: String) -> void: _durumu_guncelle())
 
 	_mesaj_label = _yazi("", 12)
 	_mesaj_label.name = "Mesaj"
@@ -275,5 +297,5 @@ func bozkira_don() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and not gok_haritasi.visible:
 		bozkira_don()

@@ -22,7 +22,7 @@ const TERAZI_SINIRI := 100
 ## Kamı iyileştirebilen kaynaklar. true: miktar sabittir, Ak–Kara ve evlilik değiştirmez.
 const CAN_KAYNAKLARI := {
 	&"cali": true, &"kutsal_agac": true, &"azami_can": true, &"dinlenme": true,
-	&"ocak": false, &"umay": false, &"kafatasi_kadeh": false, &"ak_geyik": false, &"kat_girisi": false,
+	&"ocak": false, &"umay": false, &"kafatasi_kadeh": false, &"ak_geyik": false, &"kat_girisi": false, &"ay_koca": true,
 }
 
 signal kut_degisti(toplam: int)
@@ -39,7 +39,7 @@ signal akca_degisti(toplam: int)
 @export var secili_karakter: String = KARAKTER_KADIN
 ## Yolculuk boyunca kazanılan yeteneklerin adları ("Yazgı ve Yetenekler" panelinde listelenir).
 var kazanilan_yetenekler: Array[String] = []
-## Toplanan Kut (düşmanlardan düşen ruh ışıkları). Kalıcı para; oyun açık kaldıkça birikir.
+## Toplanan Kut (düşmanlardan düşen ruh ışıkları). Kalıcıdır; Uluğ Kayın'da yıldızlara harcanır.
 var kut: int = 0
 ## Kamın başlangıç azami canı. Yolculuk içindeki artış ve eksilişler bunun üstüne eklenir;
 ## iyileşme oranları ve kritik eşik (burning) azami cana göre yüzdeyle hesaplanır.
@@ -85,6 +85,14 @@ var evli := false
 ## Evliliğin ortaya çıkan bedelleri: 1 iyileşme yarım, 2 kaftan yavaşlatır, 3 Kut payı gider.
 var evlilik_bedeli: int = 0
 var _kut_kusuru := 0.0
+## Uluğ Kayın'da yakılan yıldızlar (GokHaritasi). Kalıcı.
+var yildizlar: Array[String] = []
+## Kut ve yıldızların kalıcı kaydı. Boşsa diske yazılmaz.
+var kalici_yolu := "user://kalici.save"
+## Ay-Koca bu yolculukta kamı kaldırdı mı?
+var ay_koca_kullanildi := false
+## Yeni katlarda harita ve ödüller karıştırılsın mı? Testler kapatır.
+var harita_karisik := true
 
 # --- Kaldığı odaya dönüş ---
 ## Diskteki yolculuk kaydı: oyun kapanıp açılınca da kaldığı oda bekler. Boşsa diske yazılmaz.
@@ -107,6 +115,9 @@ func _ready() -> void:
 	# Test betikleri (-s) oyuncunun kaydına dokunmaz.
 	if get_tree().get_script() != null:
 		kayit_yolu = ""
+		kalici_yolu = ""
+		harita_karisik = false
+	kalici_yukle()
 	kaydi_yukle()
 
 
@@ -124,6 +135,12 @@ func erkek_secili_mi() -> bool:
 	return secili_karakter.strip_edges().to_lower() in ["erkek", "erkek kam"]
 
 
+## Kapatılırken ya da telefonda arka plana alınırken Kut ve yıldızlar saklanır.
+func _notification(ne: int) -> void:
+	if ne in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST]:
+		kalici_yaz()
+
+
 ## Seçili takvim yılı verilen yıl mı (YIL_IT, YIL_BARS ...)?
 func yil_mi(yil: int) -> bool:
 	return yazgi_secildi and secilen_takvim_yili == yil
@@ -137,6 +154,7 @@ func run_baslat() -> void:
 	dostlar.clear()
 	hasar_bonusu = 0
 	hasar_carpani = 1.0
+	ay_koca_kullanildi = false
 	azami_can = base_max_hp
 	oda_kaydi = {}
 	pending_room_revive = {}
@@ -242,6 +260,7 @@ func devam_sahnesi() -> String:
 
 ## Yarım yolculuğu diske yazar; yolculuk yoksa kaydı siler.
 func kaydi_yaz() -> void:
+	kalici_yaz()
 	if kayit_yolu == "":
 		return
 	var kayit := pending_room_revive if not pending_room_revive.is_empty() else oda_kaydi
@@ -253,7 +272,32 @@ func kaydi_yaz() -> void:
 	if f == null:
 		push_warning("Yolculuk kaydı yazılamadı: %d" % FileAccess.get_open_error())
 		return
-	f.store_var({"oda": kayit, "olum_hakki": death_heal_pending, "gok": gok_acilan})
+	f.store_var({"oda": kayit, "olum_hakki": death_heal_pending, "gok": gok_acilan, "ay_koca": ay_koca_kullanildi})
+
+
+## Kut ve yıldızlar, yolculuk kaydından ayrı durur: yolculuk bitince de kalır.
+func kalici_yaz() -> void:
+	if kalici_yolu == "":
+		return
+	var f := FileAccess.open(kalici_yolu, FileAccess.WRITE)
+	if f == null:
+		push_warning("Kalıcı kayıt yazılamadı: %d" % FileAccess.get_open_error())
+		return
+	f.store_var({"kut": kut, "yildizlar": yildizlar})
+
+
+func kalici_yukle() -> void:
+	if kalici_yolu == "" or not FileAccess.file_exists(kalici_yolu):
+		return
+	var f := FileAccess.open(kalici_yolu, FileAccess.READ)
+	var k: Variant = f.get_var() if f != null else null
+	if not (k is Dictionary and k.get("yildizlar") is Array):
+		return
+	kut = maxi(int(k.get("kut", 0)), 0)
+	yildizlar.clear()
+	for id in k["yildizlar"]:
+		if GokHaritasi.YILDIZLAR.has(id) and not id in yildizlar:
+			yildizlar.append(id)
 
 
 ## Oyun açılırken: önceki oturumda yarım kalan yolculuk varsa kaldığı oda bekler.
@@ -266,6 +310,10 @@ func kaydi_yukle() -> void:
 		return
 	var oda: Dictionary = veri["oda"]
 	gok_acilan = int(veri.get("gok", 3))
+	ay_koca_kullanildi = bool(veri.get("ay_koca", false))
+	# 0.7 ve öncesinde Kut yalnız yolculuk kaydındaydı.
+	if not FileAccess.file_exists(kalici_yolu) and oda.get("durum") is Dictionary:
+		kut = maxi(int(oda["durum"].get(&"kut", 0)), 0)
 	# Eski sürümden kalan eksik kayıt yolculuğu bozmasın.
 	if not (oda.has_all(["floor_id", "room_id", "entry_hp", "giris", "kat_hasar_carpani", "gecmis", "ziyaret",
 			"bitenler", "yurunen", "kesfedilen", "toplanan_calilar"]) and oda.get("durum") is Dictionary and oda["durum"].has_all(KAYIT_ALANLARI)):
@@ -318,6 +366,9 @@ func kut_harca(miktar: int) -> bool:
 	if miktar <= 0 or kut < miktar:
 		return false
 	kut -= miktar
+	# Bekleyen yolculuk açılınca eski Kut geri yüklenmesin.
+	if pending_room_revive.get("durum") is Dictionary:
+		pending_room_revive["durum"][&"kut"] = kut
 	kut_degisti.emit(kut)
 	kut_harcandi.emit(miktar, kut)
 	return true

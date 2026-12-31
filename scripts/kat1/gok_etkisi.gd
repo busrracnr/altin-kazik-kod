@@ -249,7 +249,7 @@ func _icinde(p: Vector2, merkez: Vector2) -> bool:
 	return Vector2(f.x, f.y / 0.6).length() <= yaricap
 
 
-func _yildirim_ciz(konum: Vector2) -> void:
+static func yildirim_kareleri() -> SpriteFrames:
 	if _yildirim_kareleri == null:
 		_yildirim_kareleri = SpriteFrames.new()
 		_yildirim_kareleri.set_animation_loop("default", false)
@@ -260,8 +260,12 @@ func _yildirim_ciz(konum: Vector2) -> void:
 			@warning_ignore("integer_division")
 			a.region = Rect2(Vector2(i % 11, i / 11) * Vector2(YILDIRIM_KARE), YILDIRIM_KARE)
 			_yildirim_kareleri.add_frame("default", a)
+	return _yildirim_kareleri
+
+
+func _yildirim_ciz(konum: Vector2) -> void:
 	var e := AnimatedSprite2D.new()
-	e.sprite_frames = _yildirim_kareleri
+	e.sprite_frames = yildirim_kareleri()
 	e.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	e.offset = Vector2(8, -98)  # şimşeğin dibi karenin 230. satırında
 	e.position = to_local(konum)

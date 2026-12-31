@@ -39,6 +39,22 @@ const LISTE := {
 	"Koç Boynuzu": ["koc_boynuzu", "Zırh +1"],
 	"Kurt Postu Eldiveni": ["kurt_postu_eldiveni", "Kargı hasarı +%20"],
 	"Yedi Köşeli Yıldız": ["yedi_yildiz", "Azami can +7"],
+	"Ülgen'in Nefesi": ["yada_tasi", "Zırh +1"],
+	"Ayısıt'ın Sütü": ["sut_kasesi", "Azami can +8"],
+	"Erlik'in Tılsımı": ["erlik_tilsimi", "Kargı hasarı +2, azami can −6"],
+	# Dövüşü değiştirenler (SavasEtkileri)
+	"Yıldırım Taşı": ["yildirim_tasi", "Üçüncü vuruşun düşmanın üstüne yıldırım düşürür"],
+	"Köz Kesesi": ["koz_kesesi", "Atılınca arkanda düşmanları yakan ateş kalır"],
+	"Kasırga Püskülü": ["kasirga_puskulu", "Üçüncü vuruşun çevrendeki herkese değer"],
+	"Küzgü Ayna": ["kuzgu_ayna", "Darbe yiyince yakınındaki düşmanlar 3 hasar alıp savrulur"],
+	"Davul Tokmağı": ["davul_tokmagi", "Atılırken içinden geçtiğin düşmanlar sersemler"],
+	"Buz Saçağı": ["buz_sacagi", "Donan ya da sersemleyen düşmana %50 fazla vurursun"],
+	"Od Yılanı": ["od_yilani", "Yanan düşman ölünce ateşi yanındakilere sıçrar"],
+	"Yel Nalı": ["yel_nali", "Art arda iki kez atılabilirsin"],
+	"Uzun Sap": ["uzun_sap", "Kargın daha uzağa erişir"],
+	"Ongun Boynuzu": ["ongun_boynuzu", "Ölen düşmanın ruhu en yakın düşmana çarpar, 3 hasar"],
+	"Kızıl Kuşak": ["kizil_kusak", "Canın %40'ın altındayken %50 fazla vurursun"],
+	"Yankı Çanı": ["yanki_cani", "Her 5. isabetin kendini bir kez tekrarlar"],
 }
 
 

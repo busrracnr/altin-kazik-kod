@@ -114,6 +114,11 @@ func yaniyor_mu() -> bool:
 	return _yanma_tik > 0
 
 
+## Üstünde ateş var mı (son yanıkta ölürken de doğru)?
+func atesli_mi() -> bool:
+	return _yanma_efekti != null and is_instance_valid(_yanma_efekti)
+
+
 func _yanmayi_isle(delta: float) -> void:
 	if _yanma_tik <= 0:
 		return
@@ -129,10 +134,10 @@ func _yanmayi_isle(delta: float) -> void:
 		_yanip_son()
 		if get_parent() != null:
 			HasarYazisi.cikar(get_parent(), position + Vector2(8, -30), once - can, false, 0.5, Color(1.0, 0.6, 0.25))
-	if _yanma_tik <= 0 or can == 0:
-		_atesi_sondur()
 	if can == 0:
 		_ol()
+	if _yanma_tik <= 0 or can == 0:
+		_atesi_sondur()
 
 
 func _atesi_sondur() -> void:

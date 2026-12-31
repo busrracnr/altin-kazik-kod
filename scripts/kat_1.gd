@@ -219,6 +219,8 @@ func _on_oda_basladi(_sira: int, tip: int, ad: String) -> void:
 	if not gok.is_empty():
 		hud.gok_karti.goster(gok["ad"], gok["soz"], gok["renk"], 3.4, GokGorseli.amblem(gok["ad"]))
 
+	if kam.etkiler != null and not oda_yoneticisi.temiz and tip in [OdaYoneticisi.Tip.SAVAS, OdaYoneticisi.Tip.ELIT, OdaYoneticisi.Tip.BOSS]:
+		kam.etkiler.savas_basladi(oda_yoneticisi)
 	_yunt_acik = veri != null and veri.yil_mi(veri.YIL_YUNT) and tip in [OdaYoneticisi.Tip.SAVAS, OdaYoneticisi.Tip.ELIT]
 	_yunt_toplam = yunt_elit_suresi if tip == OdaYoneticisi.Tip.ELIT else yunt_suresi
 	_yunt_kalan = _yunt_toplam
@@ -261,6 +263,8 @@ func _on_dalga_basladi(dalga: int, toplam: int) -> void:
 
 func _on_dusman_dogdu(d: EnemyBase) -> void:
 	d.oldu.connect(_on_dusman_oldu)
+	if kam != null and kam.etkiler != null:
+		d.oldu.connect(kam.etkiler.dusman_oldu)
 	if d is Kiyand:
 		d.faz_degisti.connect(func(_f: int) -> void: _mesaj_goster("Kıyand sana döndü! Ağacı arkana al.", 2.4))
 		d.boynuz_saplandi.connect(_mesaj_goster.bind("Boynuzu ağaca saplandı! Şimdi vur!", 2.0))
@@ -302,9 +306,13 @@ func _gogu_ac() -> void:
 				hud.gok_karti.goster("Yazgı sözü", str(veri.yazgi_sozu), Color(0.95, 0.85, 0.6), 5.0)
 
 
-func _on_secim_istendi(tip: int) -> void:
-	secim_paneli.goster(_odul_basligi(tip), _odul_aciklamasi(tip), _odul_secenekleri(tip),
-		tip in [OdaYoneticisi.Tip.SUNAK, OdaYoneticisi.Tip.KERVAN, OdaYoneticisi.Tip.BOSS])
+## yenilenebilir: Tavşancıl Gözü'nün bu seçimdeki hakkı duruyor mu?
+func _on_secim_istendi(tip: int, yenilenebilir := true) -> void:
+	var secenekler := _odul_secenekleri(tip)
+	var ganimet := tip in [OdaYoneticisi.Tip.SAVAS, OdaYoneticisi.Tip.ELIT, OdaYoneticisi.Tip.BOSS]
+	if ganimet and yenilenebilir and GokHaritasi.var_mi(_oyun_verisi(), "tavsancil_gozu") and _oyun_verisi().harita_karisik:
+		secenekler.append({"kimlik": "yenile", "metin": "Tavşancıl Gözü", "aciklama": "Başka eşyalara bak", "aktif": true, "terazi": 0})
+	secim_paneli.goster(_odul_basligi(tip), _odul_aciklamasi(tip), secenekler, ganimet or tip in [OdaYoneticisi.Tip.SUNAK, OdaYoneticisi.Tip.KERVAN])
 
 
 func _odul_basligi(tip: int) -> String:
@@ -324,6 +332,9 @@ func _odulu_uygula(secenek: Dictionary) -> String:
 
 
 func _on_secim_yapildi(secenek: Dictionary) -> void:
+	if str(secenek.get("kimlik", "")) == "yenile":
+		_on_secim_istendi(oda_yoneticisi.oda_tipi(), false)
+		return
 	var mesaj := _odulu_uygula(secenek)
 	if kam != null and is_instance_valid(kam) and mesaj != "":
 		kam.guclen()  # lütuf / güçlenme

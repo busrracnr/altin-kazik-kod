@@ -117,6 +117,14 @@ const KATLAR := {
 }
 
 
+## İçerikleri kendi arasında karışan odalar (HaritaKaristir). Atlı odalar yerinde kalır.
+const GRUPLAR := {
+	KAT2: [["kum", "golge", "sunak", "kurtlar", "ocak"], ["kuyu", "kugu", "kiyra", "tutulma", "sunak2"]],
+	YERALTI: [["kok", "kemik", "sunak", "zincir"]],
+	KAT3: [["yildiz", "bulut", "sunak", "kopek", "ocak"], ["karas", "kiyra"]],
+}
+
+
 static func harita_verisi(kat: int) -> Dictionary:
 	return GeziOdasi.ODALAR[KATLAR[kat]["harita"]]
 

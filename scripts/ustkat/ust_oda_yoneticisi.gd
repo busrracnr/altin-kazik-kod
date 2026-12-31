@@ -60,6 +60,7 @@ func kata_ayarla(yeni: int) -> void:
 func _haritayi_kur() -> void:
 	super._haritayi_kur()
 	harita = UstKatHaritasi.KATLAR[kat]["odalar"].duplicate(true)
+	HaritaKaristir.karistir(harita, tohum, UstKatHaritasi.GRUPLAR[kat])
 
 
 func _alan_kur(v: PackedVector2Array) -> ArenaAlani:

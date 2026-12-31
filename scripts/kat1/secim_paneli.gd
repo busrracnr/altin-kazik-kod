@@ -119,7 +119,7 @@ func goster(baslik: String, aciklama: String, secenekler: Array[Dictionary], kar
 
 func _karta_cevir(b: Button, s: Dictionary) -> void:
 	b.text = ""
-	b.custom_minimum_size = Vector2(150, 104)
+	b.custom_minimum_size = Vector2(150 if _secenekler.size() <= 3 else 134, 104)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var zemin := Color(0.15, 0.13, 0.14)
 	var kenar := Color(0.78, 0.62, 0.3)
@@ -137,6 +137,17 @@ func _karta_cevir(b: Button, s: Dictionary) -> void:
 	v.add_theme_constant_override("separation", 5)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
+	# Yalnız eşyaların simgesi çıkar; lütufların görünüşü Ak–Kara'yı ele vermesin.
+	var ad := str(s.get("metin", ""))
+	var simge := EsyaBilgisi.simge(ad) if EsyaBilgisi.LISTE.has(ad) else GokHaritasi.simge("tavsancil_gozu") if s.get("kimlik", "") == "yenile" else null
+	if simge != null:
+		var r := TextureRect.new()
+		r.texture = simge
+		r.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(r)
+		b.custom_minimum_size.y = 136
 	for satir in [[str(s.get("metin", "")), 11], [str(s.get("aciklama", "")), 8]]:
 		if satir[0] == "":
 			continue

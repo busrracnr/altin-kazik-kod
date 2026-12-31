@@ -161,9 +161,15 @@ const LUU_ODASI := {"tip": TIP.LUU, "nesne": Vector2(215, 235)}
 const EK_DALGALAR := [{"kormos": 4, "kara_tilki": 1}, {"kizil_albis": 1, "kormos": 4}, {"sari_albis": 1, "kara_tilki": 2}, {"kizil_albis": 1, "sari_albis": 1, "kormos": 3}]
 
 
-## Yıla göre uyarlanmış, değiştirilebilir harita.
-static func kur(koy_yili: bool, luu_yili: bool) -> Dictionary:
+## İçerikleri kendi arasında karışan odalar: zorluk yavaş artsın diye yalnız komşu sütunlar.
+## Kovuk (çıkmaz patika), ilk oda, son iki oda yerinde kalır.
+const GRUPLAR := [["koru", "taslik", "sunak", "cukur"], ["gecit", "pinar", "in", "sazlik", "kor"], ["ocak", "sunak2", "sirt", "nehir", "taslar", "kurgan"], ["kiyra", "yuva", "koz"]]
+
+
+## Yıla göre uyarlanmış, değiştirilebilir harita. tohum: HaritaKaristir (0: karışmaz).
+static func kur(koy_yili: bool, luu_yili: bool, tohum := 0) -> Dictionary:
 	var h := ODALAR.duplicate(true)
+	HaritaKaristir.karistir(h, tohum, GRUPLAR)
 	for id in h:
 		if h[id].has("dalgalar"):
 			var sutun: int = h[id]["yer"].x
