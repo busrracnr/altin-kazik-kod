@@ -1,0 +1,713 @@
+[gd_scene format=3 uid="uid://c8doven222g3x"]
+
+[ext_resource type="Script" path="res://scripts/kat_1.gd" id="1_kat1"]
+[ext_resource type="Texture2D" path="res://assets/kat1/yeni/oda.png" id="2_zemin"]
+[ext_resource type="Texture2D" uid="uid://c74hysulolgll" path="res://fog.png" id="3_sis"]
+[ext_resource type="Script" path="res://scripts/kat1/oda_yoneticisi.gd" id="4_oda"]
+[ext_resource type="PackedScene" path="res://scenes/kat1/oda_kapisi.tscn" id="5_kapi"]
+[ext_resource type="PackedScene" path="res://scenes/arayuz/kat_hud.tscn" id="6_hud"]
+[ext_resource type="Texture2D" path="res://agac1.png" id="7_agac1"]
+[ext_resource type="Texture2D" path="res://agac3.png" id="8_agac3"]
+[ext_resource type="Texture2D" path="res://grass__water/grass__water_15.png" id="9_su"]
+[ext_resource type="Script" path="res://scripts/efektler/sus_nesnesi.gd" id="sus_kod"]
+[ext_resource type="SpriteFrames" path="res://assets/susler/goz_sus.tres" id="sus_goz"]
+[ext_resource type="SpriteFrames" path="res://assets/susler/kelebek_sus.tres" id="sus_kelebek"]
+[ext_resource type="SpriteFrames" path="res://assets/susler/hayalet_sus.tres" id="sus_hayalet"]
+[ext_resource type="SpriteFrames" path="res://assets/susler/kurbaga_sus.tres" id="sus_kurbaga"]
+[ext_resource type="SpriteFrames" path="res://assets/susler/kafa_sus.tres" id="sus_kafa"]
+[ext_resource type="Script" path="res://scripts/efektler/on_engel.gd" id="on_engel"]
+[ext_resource type="PackedScene" path="res://scenes/kat1/cali.tscn" id="cali"]
+[ext_resource type="Texture2D" path="res://assets/kat1/yeni/cali_kizil.png" id="cali_kizil"]
+[ext_resource type="Texture2D" path="res://assets/kat1/yeni/cali_mor.png" id="cali_mor"]
+[ext_resource type="Texture2D" path="res://assets/kat1/yeni/cali_altin.png" id="cali_altin"]
+[ext_resource type="Texture2D" path="res://assets/kat1/yeni/cali_turkuaz.png" id="cali_turkuaz"]
+
+[node name="kat1" type="Node2D" unique_id=551468224]
+texture_filter = 1
+script = ExtResource("1_kat1")
+
+[node name="ArkaPlan" type="Parallax2D" parent="."]
+scroll_scale = Vector2(1, 1)
+
+[node name="Zemin" type="Sprite2D" parent="ArkaPlan"]
+texture = ExtResource("2_zemin")
+centered = false
+
+[node name="ArenaSiniri" type="StaticBody2D" parent="."]
+
+[node name="Kenar" type="CollisionPolygon2D" parent="ArenaSiniri"]
+build_mode = 1
+polygon = PackedVector2Array(296, 310, 256, 276, 276, 242, 344, 236, 380, 212, 426, 236, 472, 276, 492, 244, 524, 220, 640, 220, 672, 244, 690, 276, 736, 236, 782, 212, 818, 236, 886, 242, 910, 276, 866, 310, 826, 350, 876, 354, 898, 336, 964, 332, 1024, 340, 1044, 366, 1010, 396, 1010, 424, 940, 510, 958, 546, 880, 586, 815, 584, 760, 564, 400, 564, 345, 584, 280, 586, 202, 546, 220, 510, 156, 424, 150, 396, 116, 366, 136, 340, 196, 332, 262, 336, 284, 354, 336, 350)
+
+[node name="Susler" type="Node2D" parent="."]
+
+[node name="Tehdit" type="Node2D" parent="Susler"]
+
+[node name="KafaSol" type="AnimatedSprite2D" parent="Susler/Tehdit"]
+modulate = Color(0.9, 0.85, 0.85, 1)
+position = Vector2(206, 316)
+scale = Vector2(0.667, 0.667)
+sprite_frames = ExtResource("sus_kafa")
+animation = &"oyna"
+offset = Vector2(0, -42)
+script = ExtResource("sus_kod")
+nefes = 0.12
+
+[node name="KafaSag" type="AnimatedSprite2D" parent="Susler/Tehdit"]
+modulate = Color(0.9, 0.85, 0.85, 1)
+position = Vector2(970, 322)
+scale = Vector2(0.667, 0.667)
+sprite_frames = ExtResource("sus_kafa")
+animation = &"oyna"
+offset = Vector2(0, -42)
+flip_h = true
+script = ExtResource("sus_kod")
+nefes = 0.12
+
+[node name="GozSol" type="AnimatedSprite2D" parent="Susler/Tehdit"]
+modulate = Color(0.7, 0.75, 0.8, 1)
+position = Vector2(166, 168)
+scale = Vector2(0.667, 0.667)
+sprite_frames = ExtResource("sus_goz")
+animation = &"oyna"
+offset = Vector2(0, -32)
+script = ExtResource("sus_kod")
+nefes = 0.08
+
+[node name="GozSag" type="AnimatedSprite2D" parent="Susler/Tehdit"]
+modulate = Color(0.7, 0.75, 0.8, 1)
+position = Vector2(1006, 166)
+scale = Vector2(0.667, 0.667)
+sprite_frames = ExtResource("sus_goz")
+animation = &"oyna"
+offset = Vector2(0, -32)
+flip_h = true
+script = ExtResource("sus_kod")
+nefes = 0.08
+
+[node name="HayaletKok" type="AnimatedSprite2D" parent="Susler"]
+modulate = Color(0.75, 0.85, 1, 0.7)
+position = Vector2(536, 196)
+scale = Vector2(0.667, 0.667)
+sprite_frames = ExtResource("sus_hayalet")
+animation = &"oyna"
+offset = Vector2(0, -37)
+script = ExtResource("sus_kod")
+nefes = 0.12
+suzulme = Vector2(8, 3)
+suzulme_hizi = 0.5
+
+[node name="HayaletTas" type="AnimatedSprite2D" parent="Susler"]
+modulate = Color(0.75, 0.85, 1, 0.7)
+position = Vector2(866, 596)
+scale = Vector2(0.667, 0.667)
+sprite_frames = ExtResource("sus_hayalet")
+animation = &"oyna"
+offset = Vector2(0, -37)
+flip_h = true
+script = ExtResource("sus_kod")
+nefes = 0.12
+suzulme = Vector2(6, 3)
+suzulme_hizi = 0.4
+
+[node name="KelebekKok" type="AnimatedSprite2D" parent="Susler"]
+modulate = Color(0.8, 0.85, 0.95, 1)
+position = Vector2(640, 176)
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("sus_kelebek")
+animation = &"oyna"
+offset = Vector2(0, -2)
+script = ExtResource("sus_kod")
+nefes = 0.1
+suzulme = Vector2(14, 8)
+suzulme_hizi = 0.7
+
+[node name="Dunya" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Engeller" type="Node2D" parent="Dunya"]
+y_sort_enabled = true
+
+[node name="Sunak" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(599, 404)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/Sunak"]
+polygon = PackedVector2Array(-19, -44, 37, -24, 61, -10, 61, 12, 41, 22, 13, 30, -47, 30, -75, 18, -75, -24)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/Sunak"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/Sunak/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-33, -82, -7, -82, 7, -64, 47, -46, 45, -30, 39, -24, 55, -18, 63, -4, 57, 14, 39, 22, 21, 20, 13, 30, -19, 24, -47, 30, -75, 18, -75, -24, -81, -42, -49, -62)
+uv = PackedVector2Array(566, 322, 592, 322, 606, 340, 646, 358, 644, 374, 638, 380, 654, 386, 662, 400, 656, 418, 638, 426, 620, 424, 612, 434, 580, 428, 552, 434, 524, 422, 524, 380, 518, 362, 550, 342)
+
+[node name="ArkaSutun" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(579, 268)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/ArkaSutun"]
+polygon = PackedVector2Array(-19, -16, 19, -16, 19, 8, -19, 8)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/ArkaSutun"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/ArkaSutun/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-15, -78, -3, -84, 11, -78, 17, -64, 17, -8, 21, 8, -19, 8, -15, -12)
+uv = PackedVector2Array(564, 190, 576, 184, 590, 190, 596, 204, 596, 260, 600, 276, 560, 276, 564, 256)
+
+[node name="SolSutun" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(283, 444)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SolSutun"]
+polygon = PackedVector2Array(-15, -22, 15, -22, 15, 4, -15, 4)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/SolSutun"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/SolSutun/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-13, -156, 13, -156, 13, -100, 25, -88, 25, -72, 21, -56, 13, -60, 15, 4, -13, 4, -13, -54, -21, -60, -23, -72, -13, -84)
+uv = PackedVector2Array(270, 288, 296, 288, 296, 344, 308, 356, 308, 372, 304, 388, 296, 384, 298, 448, 270, 448, 270, 390, 262, 384, 260, 372, 270, 360)
+
+[node name="SagSutun" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(889, 444)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SagSutun"]
+polygon = PackedVector2Array(-17, -22, 17, -22, 17, 4, -17, 4)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/SagSutun"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/SagSutun/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-13, -158, 17, -158, 17, -84, 27, -64, 23, -54, 17, -64, 17, 4, -17, 4, -17, -60, -25, -64, -23, -86, -13, -88)
+uv = PackedVector2Array(876, 286, 906, 286, 906, 360, 916, 380, 912, 390, 906, 380, 906, 448, 872, 448, 872, 384, 864, 380, 866, 358, 876, 356)
+
+[node name="SolFener" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(322, 444)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SolFener"]
+polygon = PackedVector2Array(-12, -12, 12, -12, 12, 8, -12, 8)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/SolFener"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/SolFener/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-8, -38, 10, -38, 14, -14, 12, 8, -12, 8, -12, -20)
+uv = PackedVector2Array(314, 406, 332, 406, 336, 430, 334, 452, 310, 452, 310, 424)
+
+[node name="SagFener" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(851, 440)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SagFener"]
+polygon = PackedVector2Array(-13, -12, 13, -12, 13, 6, -13, 6)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/SagFener"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/SagFener/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-9, -30, 5, -30, 13, -12, 13, 6, -13, 6, -13, -14)
+uv = PackedVector2Array(842, 410, 856, 410, 864, 428, 864, 446, 838, 446, 838, 426)
+
+[node name="OnSutun" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(579, 592)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/OnSutun"]
+polygon = PackedVector2Array(-23, -12, 23, -12, 23, 12, -23, 12)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/OnSutun"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/OnSutun/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-17, -76, -7, -80, 7, -78, 17, -68, 17, -12, 25, 2, 25, 12, -27, 12, -27, 0, -17, -12)
+uv = PackedVector2Array(562, 516, 572, 512, 586, 514, 596, 524, 596, 580, 604, 594, 604, 604, 552, 604, 552, 592, 562, 580)
+
+[node name="SolDikili" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(420, 566)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SolDikili"]
+polygon = PackedVector2Array(-16, -18, 16, -18, 16, 8, -16, 8)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/SolDikili"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/SolDikili/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-14, -32, -6, -40, 8, -38, 14, -22, 18, -2, 18, 6, -14, 6)
+uv = PackedVector2Array(406, 534, 414, 526, 428, 528, 434, 544, 438, 564, 438, 572, 406, 572)
+
+[node name="SagDikili" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(709, 592)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SagDikili"]
+polygon = PackedVector2Array(-15, -24, 15, -24, 15, 8, -15, 8)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/SagDikili"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/SagDikili/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-9, -46, -1, -56, 9, -54, 13, -40, 13, 8, -19, 8, -15, -24)
+uv = PackedVector2Array(700, 546, 708, 536, 718, 538, 722, 552, 722, 600, 690, 600, 694, 568)
+
+[node name="SagKaya" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(947, 472)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SagKaya"]
+polygon = PackedVector2Array(-25, -14, 9, -14, 37, -28, 65, -28, 65, -8, 13, 56, -11, 56, -47, 48, -49, 28, -29, 20, -29, 0)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/SagKaya"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/SagKaya/On"]
+texture = ExtResource("2_zemin")
+polygon = PackedVector2Array(-21, -28, -11, -36, 3, -36, 7, -24, 7, 0, -23, 8, -25, -8)
+uv = PackedVector2Array(926, 444, 936, 436, 950, 436, 954, 448, 954, 472, 924, 480, 922, 464)
+
+[node name="SolKaya" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(220, 504)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SolKaya"]
+polygon = PackedVector2Array(-60, -68, -26, -60, 4, -44, 16, -24, 20, -10, 36, -2, 34, 22, 0, 24, -28, -20)
+
+[node name="SolMoloz" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(363, 568)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SolMoloz"]
+polygon = PackedVector2Array(-35, -8, -3, -14, 33, -10, 41, 16, -35, 20)
+
+[node name="SagMoloz" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(793, 568)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SagMoloz"]
+polygon = PackedVector2Array(-27, -12, 3, -12, 29, 0, 27, 20, -33, 16)
+
+[node name="Calilar" type="Node2D" parent="Dunya"]
+y_sort_enabled = true
+
+[node name="Bati" parent="Dunya/Calilar" instance=ExtResource("cali")]
+position = Vector2(170, 400)
+doku = ExtResource("cali_kizil")
+yaprak_rengi = Color(0.8, 0.26, 0.3, 1)
+
+[node name="Kuzey" parent="Dunya/Calilar" instance=ExtResource("cali")]
+position = Vector2(514, 246)
+doku = ExtResource("cali_mor")
+yaprak_rengi = Color(0.6, 0.38, 0.75, 1)
+
+[node name="Dogu" parent="Dunya/Calilar" instance=ExtResource("cali")]
+position = Vector2(990, 404)
+doku = ExtResource("cali_altin")
+yaprak_rengi = Color(0.88, 0.62, 0.24, 1)
+
+[node name="Guney" parent="Dunya/Calilar" instance=ExtResource("cali")]
+position = Vector2(892, 560)
+doku = ExtResource("cali_turkuaz")
+yaprak_rengi = Color(0.24, 0.62, 0.64, 1)
+
+[node name="SagKapi" parent="Dunya" instance=ExtResource("5_kapi")]
+position = Vector2(862, 238)
+
+[node name="SolKapi" parent="Dunya" instance=ExtResource("5_kapi")]
+position = Vector2(310, 238)
+dal = 1
+
+[node name="PatikaKapisi" parent="Dunya" instance=ExtResource("5_kapi")]
+position = Vector2(980, 346)
+dal = 2
+
+[node name="GeriKapisi" parent="Dunya" instance=ExtResource("5_kapi")]
+position = Vector2(282, 548)
+dal = 3
+
+[node name="Cevre" type="Node2D" parent="."]
+
+[node name="Nehir" type="Node2D" parent="Cevre"]
+visible = false
+modulate = Color(0.15, 0.26, 0.3, 1)
+
+[node name="Su1" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(-20, 505)
+texture = ExtResource("9_su")
+
+[node name="Su2" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(12, 521)
+texture = ExtResource("9_su")
+
+[node name="Su3" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(44, 537)
+texture = ExtResource("9_su")
+
+[node name="Su4" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(76, 553)
+texture = ExtResource("9_su")
+
+[node name="Su5" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(172, 601)
+texture = ExtResource("9_su")
+
+[node name="Su6" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(204, 617)
+texture = ExtResource("9_su")
+
+[node name="Su7" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(236, 633)
+texture = ExtResource("9_su")
+
+[node name="Su8" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(268, 649)
+texture = ExtResource("9_su")
+
+[node name="Su9" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(300, 665)
+texture = ExtResource("9_su")
+
+[node name="Su10" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(-20, 537)
+texture = ExtResource("9_su")
+
+[node name="Su11" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(12, 553)
+texture = ExtResource("9_su")
+
+[node name="Su12" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(44, 569)
+texture = ExtResource("9_su")
+
+[node name="Su13" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(76, 585)
+texture = ExtResource("9_su")
+
+[node name="Su14" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(108, 601)
+texture = ExtResource("9_su")
+
+[node name="Su15" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(140, 617)
+texture = ExtResource("9_su")
+
+[node name="Su16" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(172, 633)
+texture = ExtResource("9_su")
+
+[node name="Su17" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(204, 649)
+texture = ExtResource("9_su")
+
+[node name="Su18" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(236, 665)
+texture = ExtResource("9_su")
+
+[node name="Su19" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(268, 681)
+texture = ExtResource("9_su")
+
+[node name="Su20" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(-20, 569)
+texture = ExtResource("9_su")
+
+[node name="Su21" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(12, 585)
+texture = ExtResource("9_su")
+
+[node name="Su22" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(44, 601)
+texture = ExtResource("9_su")
+
+[node name="Su23" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(76, 617)
+texture = ExtResource("9_su")
+
+[node name="Su24" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(108, 633)
+texture = ExtResource("9_su")
+
+[node name="Su25" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(140, 649)
+texture = ExtResource("9_su")
+
+[node name="Su26" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(172, 665)
+texture = ExtResource("9_su")
+
+[node name="Su27" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(204, 681)
+texture = ExtResource("9_su")
+
+[node name="Su28" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(-20, 601)
+texture = ExtResource("9_su")
+
+[node name="Su29" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(12, 617)
+texture = ExtResource("9_su")
+
+[node name="Su30" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(44, 633)
+texture = ExtResource("9_su")
+
+[node name="Su31" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(76, 649)
+texture = ExtResource("9_su")
+
+[node name="Su32" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(108, 665)
+texture = ExtResource("9_su")
+
+[node name="Su33" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(140, 681)
+texture = ExtResource("9_su")
+
+[node name="Su34" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(-20, 633)
+texture = ExtResource("9_su")
+
+[node name="Su35" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(12, 649)
+texture = ExtResource("9_su")
+
+[node name="Su36" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(44, 665)
+texture = ExtResource("9_su")
+
+[node name="Su37" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(76, 681)
+texture = ExtResource("9_su")
+
+[node name="Su38" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1202, 505)
+texture = ExtResource("9_su")
+
+[node name="Su39" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1170, 521)
+texture = ExtResource("9_su")
+
+[node name="Su40" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1138, 537)
+texture = ExtResource("9_su")
+
+[node name="Su41" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1106, 553)
+texture = ExtResource("9_su")
+
+[node name="Su42" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1010, 601)
+texture = ExtResource("9_su")
+
+[node name="Su43" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(978, 617)
+texture = ExtResource("9_su")
+
+[node name="Su44" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(946, 633)
+texture = ExtResource("9_su")
+
+[node name="Su45" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(914, 649)
+texture = ExtResource("9_su")
+
+[node name="Su46" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(882, 665)
+texture = ExtResource("9_su")
+
+[node name="Su47" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1202, 537)
+texture = ExtResource("9_su")
+
+[node name="Su48" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1170, 553)
+texture = ExtResource("9_su")
+
+[node name="Su49" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1138, 569)
+texture = ExtResource("9_su")
+
+[node name="Su50" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1106, 585)
+texture = ExtResource("9_su")
+
+[node name="Su51" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1074, 601)
+texture = ExtResource("9_su")
+
+[node name="Su52" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1042, 617)
+texture = ExtResource("9_su")
+
+[node name="Su53" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1010, 633)
+texture = ExtResource("9_su")
+
+[node name="Su54" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(978, 649)
+texture = ExtResource("9_su")
+
+[node name="Su55" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(946, 665)
+texture = ExtResource("9_su")
+
+[node name="Su56" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(914, 681)
+texture = ExtResource("9_su")
+
+[node name="Su57" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1202, 569)
+texture = ExtResource("9_su")
+
+[node name="Su58" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1170, 585)
+texture = ExtResource("9_su")
+
+[node name="Su59" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1138, 601)
+texture = ExtResource("9_su")
+
+[node name="Su60" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1106, 617)
+texture = ExtResource("9_su")
+
+[node name="Su61" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1074, 633)
+texture = ExtResource("9_su")
+
+[node name="Su62" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1042, 649)
+texture = ExtResource("9_su")
+
+[node name="Su63" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1010, 665)
+texture = ExtResource("9_su")
+
+[node name="Su64" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(978, 681)
+texture = ExtResource("9_su")
+
+[node name="Su65" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1202, 601)
+texture = ExtResource("9_su")
+
+[node name="Su66" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1170, 617)
+texture = ExtResource("9_su")
+
+[node name="Su67" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1138, 633)
+texture = ExtResource("9_su")
+
+[node name="Su68" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1106, 649)
+texture = ExtResource("9_su")
+
+[node name="Su69" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1074, 665)
+texture = ExtResource("9_su")
+
+[node name="Su70" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1042, 681)
+texture = ExtResource("9_su")
+
+[node name="Su71" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1202, 633)
+texture = ExtResource("9_su")
+
+[node name="Su72" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1170, 649)
+texture = ExtResource("9_su")
+
+[node name="Su73" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1138, 665)
+texture = ExtResource("9_su")
+
+[node name="Su74" type="Sprite2D" parent="Cevre/Nehir"]
+position = Vector2(1106, 681)
+texture = ExtResource("9_su")
+
+[node name="Kayinlar" type="Node2D" parent="Cevre"]
+visible = false
+modulate = Color(0.5, 0.6, 0.7, 1)
+
+[node name="Kayin1" type="Sprite2D" parent="Cevre/Kayinlar"]
+position = Vector2(70, 520)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("7_agac1")
+
+[node name="Kayin2" type="Sprite2D" parent="Cevre/Kayinlar"]
+position = Vector2(1110, 530)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("8_agac3")
+flip_h = true
+
+[node name="OnSusler" type="Node2D" parent="Cevre"]
+
+[node name="KurbagaSol" type="AnimatedSprite2D" parent="Cevre/OnSusler"]
+modulate = Color(0.8, 0.85, 0.95, 1)
+position = Vector2(150, 612)
+scale = Vector2(0.667, 0.667)
+sprite_frames = ExtResource("sus_kurbaga")
+animation = &"oyna"
+offset = Vector2(0, -38)
+script = ExtResource("sus_kod")
+nefes = 0.05
+
+[node name="KurbagaSag" type="AnimatedSprite2D" parent="Cevre/OnSusler"]
+modulate = Color(0.8, 0.85, 0.95, 1)
+position = Vector2(1050, 612)
+scale = Vector2(0.667, 0.667)
+sprite_frames = ExtResource("sus_kurbaga")
+animation = &"oyna"
+offset = Vector2(0, -38)
+flip_h = true
+script = ExtResource("sus_kod")
+nefes = 0.05
+
+[node name="KelebekSol" type="AnimatedSprite2D" parent="Cevre/OnSusler"]
+modulate = Color(0.8, 0.85, 0.95, 1)
+position = Vector2(60, 470)
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("sus_kelebek")
+animation = &"oyna"
+offset = Vector2(0, -2)
+script = ExtResource("sus_kod")
+nefes = 0.1
+suzulme = Vector2(18, 10)
+suzulme_hizi = 0.6
+
+[node name="KelebekSag" type="AnimatedSprite2D" parent="Cevre/OnSusler"]
+modulate = Color(0.8, 0.85, 0.95, 1)
+position = Vector2(1120, 480)
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("sus_kelebek")
+animation = &"oyna"
+offset = Vector2(0, -2)
+flip_h = true
+script = ExtResource("sus_kod")
+nefes = 0.1
+suzulme = Vector2(16, 10)
+suzulme_hizi = 0.5
+
+[node name="OnSis" type="Parallax2D" parent="."]
+scroll_scale = Vector2(1.3, 1.3)
+
+[node name="Sis" type="Sprite2D" parent="OnSis"]
+modulate = Color(1, 1, 1, 0.12)
+position = Vector2(690, 390)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("3_sis")
+
+[node name="Kamera" type="Camera2D" parent="."]
+position = Vector2(591, 329)
+limit_left = 0
+limit_top = 0
+limit_right = 1182
+limit_bottom = 658
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="OdaYoneticisi" type="Node" parent="."]
+script = ExtResource("4_oda")
+
+[node name="Arayuz" parent="." instance=ExtResource("6_hud")]

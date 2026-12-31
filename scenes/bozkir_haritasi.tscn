@@ -1,0 +1,178 @@
+[gd_scene format=4 uid="uid://b5ak4gthuihob"]
+
+[ext_resource type="Texture2D" path="res://assets/oba/yeni/zemin.png" id="y_zemin"]
+[ext_resource type="Texture2D" path="res://assets/oba/yeni/gecit.png" id="y_gecit"]
+[ext_resource type="Texture2D" path="res://assets/kat1/yeni/kapi_kucuk.png" id="y_kapi"]
+[ext_resource type="Texture2D" path="res://assets/oba/yeni/yurt.png" id="y_yurt"]
+[ext_resource type="Texture2D" path="res://assets/oba/yeni/boulders.png" id="y_boulders"]
+[ext_resource type="Texture2D" path="res://assets/oba/yeni/log.png" id="y_log"]
+[ext_resource type="Texture2D" path="res://assets/oba/yeni/odun.png" id="y_odun"]
+[ext_resource type="Texture2D" path="res://assets/oba/yeni/rock_large.png" id="y_rock_large"]
+[ext_resource type="Texture2D" path="res://assets/oba/yeni/stump.png" id="y_stump"]
+[ext_resource type="Script" uid="uid://dpchlympt0748" path="res://scripts/bozkir_haritasi.gd" id="1_vflbg"]
+[ext_resource type="PackedScene" path="res://scenes/ocak.tscn" id="34_6304u"]
+[ext_resource type="Script" path="res://scripts/efektler/on_engel.gd" id="on_engel"]
+
+[sub_resource type="Gradient" id="Gradient_6gf8h"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.02, 0.085, 0.055, 0, 0.02, 0.085, 0.055, 0.049, 0.02, 0.085, 0.055, 0.7)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_la0mq"]
+gradient = SubResource("Gradient_6gf8h")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_56wkf"]
+size = Vector2(70, 112)
+
+[node name="BozkirHaritasi" type="Node2D" unique_id=1382320654]
+texture_filter = 1
+script = ExtResource("1_vflbg")
+
+[node name="ArkaPlan" type="CanvasLayer" parent="." unique_id=1249936125]
+layer = -1
+
+[node name="Fon" type="ColorRect" parent="ArkaPlan" unique_id=852363145]
+anchors_preset = -1
+anchor_top = -0.215
+anchor_right = 1.1370001
+anchor_bottom = 0.933
+offset_top = 77.4
+offset_right = -87.68005
+offset_bottom = 24.119995
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.055, 0.098, 0.07, 1)
+
+[node name="Zemin" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(688, 384)
+texture = ExtResource("y_zemin")
+
+[node name="Detaylar" type="Node2D" parent="." unique_id=2106363715]
+y_sort_enabled = true
+
+[node name="Detay_000_rock_large" type="Sprite2D" parent="Detaylar"]
+texture_filter = 1
+position = Vector2(700, 262)
+texture = ExtResource("y_rock_large")
+offset = Vector2(0, -14)
+
+[node name="Detay_001_rock_large" type="Sprite2D" parent="Detaylar"]
+texture_filter = 1
+position = Vector2(610, 704)
+texture = ExtResource("y_boulders")
+offset = Vector2(0, -14)
+
+[node name="Detay_002_stump" type="Sprite2D" parent="Detaylar"]
+texture_filter = 1
+position = Vector2(1240, 570)
+texture = ExtResource("y_stump")
+offset = Vector2(0, -14)
+
+[node name="Detay_003_stump" type="Sprite2D" parent="Detaylar"]
+texture_filter = 1
+position = Vector2(1300, 650)
+texture = ExtResource("y_stump")
+offset = Vector2(0, -14)
+
+[node name="Detay_004_log" type="Sprite2D" parent="Detaylar"]
+texture_filter = 1
+position = Vector2(745, 560)
+texture = ExtResource("y_log")
+offset = Vector2(0, -14)
+
+[node name="Detay_005_boulders" type="Sprite2D" parent="Detaylar"]
+texture_filter = 1
+position = Vector2(1190, 730)
+texture = ExtResource("y_rock_large")
+offset = Vector2(0, -14)
+
+[node name="Detay_006_log" type="Sprite2D" parent="Detaylar"]
+texture_filter = 1
+position = Vector2(800, 655)
+texture = ExtResource("y_odun")
+offset = Vector2(0, -14)
+
+[node name="MistikIsik" type="CanvasModulate" parent="." unique_id=103171896]
+color = Color(0.92, 0.97, 0.92, 1)
+
+[node name="Hava" type="CanvasLayer" parent="." unique_id=178159242]
+
+[node name="Vinyet" type="TextureRect" parent="Hava" unique_id=869112636]
+anchors_preset = -1
+anchor_left = -0.07700001
+anchor_top = -0.379
+anchor_right = 0.86
+anchor_bottom = 0.67700005
+offset_left = -575.72
+offset_top = -251.56
+offset_right = 574.6
+offset_bottom = 473.27997
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_la0mq")
+expand_mode = 1
+
+[node name="Kamera" type="Camera2D" parent="." unique_id=1972054060]
+position = Vector2(660, 330)
+limit_left = 0
+limit_top = 0
+limit_right = 1376
+limit_bottom = 768
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="GecisKapisi" type="Sprite2D" parent="." unique_id=2013923408]
+texture_filter = 1
+position = Vector2(1130, 146)
+texture = ExtResource("y_gecit")
+
+[node name="Portal" type="Sprite2D" parent="GecisKapisi"]
+texture_filter = 1
+position = Vector2(0, 12)
+texture = ExtResource("y_kapi")
+hframes = 8
+
+[node name="GecisKapisiAlan" type="Area2D" parent="GecisKapisi" unique_id=666247042]
+position = Vector2(0, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GecisKapisi/GecisKapisiAlan" unique_id=66458560]
+shape = SubResource("RectangleShape2D_56wkf")
+
+[node name="Sinir" type="StaticBody2D" parent="."]
+
+[node name="Kenar" type="CollisionPolygon2D" parent="Sinir"]
+build_mode = 1
+polygon = PackedVector2Array(15, 655, 240, 645, 300, 610, 250, 555, 250, 510, 410, 505, 410, 360, 402, 378, 250, 378, 255, 340, 235, 290, 200, 250, 240, 228, 330, 222, 400, 205, 420, 190, 550, 195, 590, 212, 740, 212, 790, 200, 800, 235, 858, 262, 938, 192, 965, 188, 1030, 165, 1060, 165, 1060, 217, 1200, 217, 1200, 165, 1230, 165, 1255, 200, 1275, 240, 1255, 290, 1200, 308, 1040, 308, 1005, 285, 1000, 262, 968, 258, 893, 322, 905, 338, 975, 338, 985, 350, 930, 378, 545, 378, 537, 360, 537, 505, 900, 500, 960, 482, 1365, 480, 1365, 758, 15, 758)
+
+[node name="Dunya" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Cadir" type="StaticBody2D" parent="Dunya"]
+position = Vector2(1050, 660)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Cadir"]
+polygon = PackedVector2Array(-102, -58, -70, -82, 0, -92, 70, -82, 100, -58, 103, -28, 88, -20, 62, 0, 38, 4, 14, -4, -30, 0, -96, -18)
+
+[node name="On" type="Node2D" parent="Dunya/Cadir"]
+script = ExtResource("on_engel")
+alan = Rect2(-98, -185, 196, 185)
+
+[node name="Oba" type="Sprite2D" parent="Dunya/Cadir/On" unique_id=1790591158]
+position = Vector2(0, -102)
+texture = ExtResource("y_yurt")
+
+[node name="AtesTasi" type="StaticBody2D" parent="Dunya"]
+position = Vector2(865, 660)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/AtesTasi"]
+polygon = PackedVector2Array(-20, -24, -12, -33, 12, -33, 21, -24, 20, -10, 10, -2, -10, -2, -20, -10)
+
+[node name="Ocak_00" parent="Dunya" unique_id=164035796 instance=ExtResource("34_6304u")]
+position = Vector2(865, 660)

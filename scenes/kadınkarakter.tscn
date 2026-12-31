@@ -1,0 +1,141 @@
+[gd_scene format=3 uid="uid://uyoebijqwmqq"]
+
+[ext_resource type="Script" uid="uid://bgwkxa4vfvh2q" path="res://scripts/kadınkarakter.gd" id="1_efi34"]
+[ext_resource type="Texture2D" uid="uid://e8jrg2n53bs" path="res://kadınkarakter_hareket.png" id="2_efi34"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gd32v"]
+atlas = ExtResource("2_efi34")
+region = Rect2(0, 0, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63qio"]
+atlas = ExtResource("2_efi34")
+region = Rect2(64, 0, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2n4sv"]
+atlas = ExtResource("2_efi34")
+region = Rect2(128, 0, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lg4fe"]
+atlas = ExtResource("2_efi34")
+region = Rect2(192, 0, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iqdko"]
+atlas = ExtResource("2_efi34")
+region = Rect2(256, 0, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14yji"]
+atlas = ExtResource("2_efi34")
+region = Rect2(320, 0, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u37p2"]
+atlas = ExtResource("2_efi34")
+region = Rect2(384, 0, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5vplm"]
+atlas = ExtResource("2_efi34")
+region = Rect2(448, 0, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6q585"]
+atlas = ExtResource("2_efi34")
+region = Rect2(0, 256, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tw68v"]
+atlas = ExtResource("2_efi34")
+region = Rect2(64, 256, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q61un"]
+atlas = ExtResource("2_efi34")
+region = Rect2(128, 256, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ttajr"]
+atlas = ExtResource("2_efi34")
+region = Rect2(192, 256, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blju1"]
+atlas = ExtResource("2_efi34")
+region = Rect2(256, 256, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wuoyx"]
+atlas = ExtResource("2_efi34")
+region = Rect2(320, 256, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r3ds2"]
+atlas = ExtResource("2_efi34")
+region = Rect2(384, 256, 64, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t4ido"]
+atlas = ExtResource("2_efi34")
+region = Rect2(448, 256, 64, 256)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_wesj0"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gd32v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_63qio")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2n4sv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lg4fe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iqdko")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_14yji")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u37p2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5vplm")
+}],
+"loop": 1,
+"name": &"sag_yuru",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6q585")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tw68v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q61un")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ttajr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blju1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wuoyx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r3ds2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t4ido")
+}],
+"loop": 1,
+"name": &"sol_yuru",
+"speed": 5.0
+}]
+
+[node name="Kadınkarakter" type="CharacterBody2D" unique_id=2129576983]
+script = ExtResource("1_efi34")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=660496044]
+position = Vector2(0, -62.5)
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("SpriteFrames_wesj0")
+animation = &"sag_yuru"
+speed_scale = 2.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1137702411]

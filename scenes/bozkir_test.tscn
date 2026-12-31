@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://damdkajboqa8j" path="res://scripts/bozkir_test.gd" id="1_bozkir"]
+
+[node name="BozkirHarita" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_bozkir")
+
+[node name="ZeminLayer" type="TileMapLayer" parent="."]
+texture_filter = 1
+
+[node name="DetayLayer" type="TileMapLayer" parent="."]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(1.5, 1.5)

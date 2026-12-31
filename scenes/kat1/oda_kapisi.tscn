@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/kat1/oda_kapisi.gd" id="1_kapi"]
+[ext_resource type="Texture2D" path="res://assets/kat1/yeni/kapi.png" id="2_gorsel"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tetik"]
+size = Vector2(56, 24)
+
+[node name="OdaKapisi" type="Area2D"]
+texture_filter = 1
+collision_layer = 0
+monitorable = false
+script = ExtResource("1_kapi")
+
+[node name="Gorsel" type="Sprite2D" parent="."]
+position = Vector2(0, -51)
+texture = ExtResource("2_gorsel")
+hframes = 8
+
+[node name="Tetik" type="CollisionShape2D" parent="."]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_tetik")
+
+[node name="Etiket" type="Label" parent="."]
+z_index = 5
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -44.0
+theme_override_colors/font_color = Color(1, 0.86, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 10
+text = "İleri"
+horizontal_alignment = 1

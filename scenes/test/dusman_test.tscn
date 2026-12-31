@@ -1,0 +1,66 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/test/dusman_test_sahnesi.gd" id="1_sahne"]
+[ext_resource type="Script" path="res://scripts/test/gecici_oyuncu.gd" id="2_oyuncu"]
+[ext_resource type="Script" path="res://scripts/test/test_kuklasi.gd" id="3_kukla"]
+
+[sub_resource type="RectangleShape2D" id="Shape_oyuncu"]
+size = Vector2(10, 14)
+
+[sub_resource type="RectangleShape2D" id="Shape_kukla"]
+size = Vector2(12, 16)
+
+[node name="DusmanTest" type="Node2D"]
+script = ExtResource("1_sahne")
+
+[node name="GeciciOyuncu" type="CharacterBody2D" parent="."]
+position = Vector2(320, 260)
+collision_layer = 1
+collision_mask = 2
+script = ExtResource("2_oyuncu")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GeciciOyuncu"]
+shape = SubResource("Shape_oyuncu")
+
+[node name="Canavar" type="CharacterBody2D" parent="."]
+position = Vector2(200, 140)
+collision_layer = 2
+collision_mask = 2
+script = ExtResource("3_kukla")
+tur = 0
+azami_can = 12
+kut_miktari = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Canavar"]
+shape = SubResource("Shape_kukla")
+
+[node name="Ucan" type="CharacterBody2D" parent="."]
+position = Vector2(320, 120)
+collision_layer = 2
+collision_mask = 2
+script = ExtResource("3_kukla")
+tur = 1
+azami_can = 9
+kut_miktari = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ucan"]
+shape = SubResource("Shape_kukla")
+
+[node name="Ruh" type="CharacterBody2D" parent="."]
+position = Vector2(440, 140)
+collision_layer = 2
+collision_mask = 2
+script = ExtResource("3_kukla")
+tur = 2
+azami_can = 6
+kut_miktari = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ruh"]
+shape = SubResource("Shape_kukla")
+
+[node name="Bilgi" type="Label" parent="."]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 632.0
+offset_bottom = 46.0
+theme_override_font_sizes/font_size = 8

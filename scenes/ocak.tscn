@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cihbymlick6j1" path="res://scripts/ocak.gd" id="1_ocak"]
+[ext_resource type="SpriteFrames" path="res://assets/oba/yeni/ocak.tres" id="2_alev"]
+
+[node name="Ocak" type="Node2D"]
+script = ExtResource("1_ocak")
+
+[node name="Alev" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+centered = true
+offset = Vector2(0, -30)
+sprite_frames = ExtResource("2_alev")
+animation = &"alev"
+autoplay = "alev"

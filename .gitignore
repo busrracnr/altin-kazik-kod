@@ -1,0 +1,15 @@
+# Godot
+.godot/
+/android/
+export/
+*.tmp
+
+# Python / macOS
+__pycache__/
+.DS_Store
+
+# Asset kütüphanesi: paketler repoda, yeniden üretilebilen çıktılar değil
+asset-kutuphanesi/uretilenler/
+asset-kutuphanesi/onizlemeler/
+# Bir pakette kalmış Godot 3 önbelleği
+asset-kutuphanesi/paketler/**/.import/

@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://dvkrb8pmd3awv"]
+
+[ext_resource type="Script" uid="uid://dvah47a5qx8d4" path="res://scripts/kutsal_agac_ikinci_kisim.gd" id="1_ipjly"]
+[ext_resource type="Texture2D" path="res://assets/kutsal_agac/yeni_agac.png" id="2_agac"]
+[ext_resource type="Script" path="res://scripts/efektler/sus_nesnesi.gd" id="sus_kod"]
+[ext_resource type="SpriteFrames" path="res://assets/susler/kelebek_sus.tres" id="sus_kelebek"]
+[ext_resource type="SpriteFrames" path="res://assets/susler/kurbaga_sus.tres" id="sus_kurbaga"]
+[ext_resource type="Script" path="res://scripts/efektler/on_engel.gd" id="on_engel"]
+
+[node name="KutsalAgacIkinciKisim" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_ipjly")
+
+[node name="ArkaPlan" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_agac")
+centered = false
+
+[node name="Sinir" type="StaticBody2D" parent="."]
+
+[node name="Kenar" type="CollisionPolygon2D" parent="Sinir"]
+build_mode = 1
+polygon = PackedVector2Array(30, 300, 110, 276, 180, 284, 225, 304, 262, 308, 318, 304, 360, 308, 405, 308, 432, 300, 470, 286, 540, 272, 620, 296, 630, 330, 610, 350, 30, 350, 12, 330)
+
+[node name="Susler" type="Node2D" parent="."]
+
+[node name="KelebekSol" type="AnimatedSprite2D" parent="Susler"]
+modulate = Color(1, 1, 1, 1)
+position = Vector2(158, 222)
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("sus_kelebek")
+animation = &"oyna"
+offset = Vector2(0, -2)
+script = ExtResource("sus_kod")
+nefes = 0.1
+suzulme = Vector2(18, 10)
+suzulme_hizi = 0.6
+
+[node name="KelebekSag" type="AnimatedSprite2D" parent="Susler"]
+modulate = Color(1, 1, 1, 1)
+position = Vector2(478, 214)
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("sus_kelebek")
+animation = &"oyna"
+offset = Vector2(0, -2)
+flip_h = true
+script = ExtResource("sus_kod")
+nefes = 0.1
+suzulme = Vector2(16, 10)
+suzulme_hizi = 0.5
+
+[node name="Dunya" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Engeller" type="Node2D" parent="Dunya"]
+y_sort_enabled = true
+
+[node name="SolKaya" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(158, 318)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SolKaya"]
+polygon = PackedVector2Array(-42, -16, -14, -22, 30, -22, 46, -12, 42, -2, 12, 3, -20, 2, -42, -4)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/SolKaya"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/SolKaya/On"]
+texture_filter = 1
+texture = ExtResource("2_agac")
+polygon = PackedVector2Array(-20, -26, -8, -38, 8, -43, 26, -38, 38, -24, 46, -14, 42, -4, 14, 2, -20, 1, -42, -6, -40, -16)
+uv = PackedVector2Array(138, 292, 150, 280, 166, 275, 184, 280, 196, 294, 204, 304, 200, 314, 172, 320, 138, 319, 116, 312, 118, 302)
+
+[node name="SagKaya" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(478, 320)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/SagKaya"]
+polygon = PackedVector2Array(-50, -14, -30, -24, 24, -28, 36, -16, 36, 0, 6, 9, -20, 4, -48, -4)
+
+[node name="On" type="Node2D" parent="Dunya/Engeller/SagKaya"]
+script = ExtResource("on_engel")
+
+[node name="Siluet" type="Polygon2D" parent="Dunya/Engeller/SagKaya/On"]
+texture_filter = 1
+texture = ExtResource("2_agac")
+polygon = PackedVector2Array(-50, -16, -24, -26, -8, -38, 10, -40, 22, -34, 30, -18, 38, -8, 34, 2, 6, 9, -18, 4, -48, -4)
+uv = PackedVector2Array(428, 304, 454, 294, 470, 282, 488, 280, 500, 286, 508, 302, 516, 312, 512, 322, 484, 329, 460, 324, 430, 316)
+
+[node name="OnKaya" type="StaticBody2D" parent="Dunya/Engeller"]
+position = Vector2(414, 343)
+
+[node name="Taban" type="CollisionPolygon2D" parent="Dunya/Engeller/OnKaya"]
+polygon = PackedVector2Array(-24, -3, -8, -9, 12, -8, 22, -1, 12, 4, -20, 4)
+
+[node name="Kurbaga" type="AnimatedSprite2D" parent="Dunya"]
+modulate = Color(0.9, 0.95, 0.95, 1)
+position = Vector2(160, 316)
+scale = Vector2(0.667, 0.667)
+sprite_frames = ExtResource("sus_kurbaga")
+animation = &"oyna"
+offset = Vector2(0, -38)
+script = ExtResource("sus_kod")
+nefes = 0.04
+
+[node name="KamDogumNoktasi" type="Marker2D" parent="Dunya"]
+position = Vector2(320, 322)
+
+[node name="Kamera" type="Camera2D" parent="."]
+position = Vector2(320, 180)
+limit_left = 0
+limit_top = 0
+limit_right = 641
+limit_bottom = 360

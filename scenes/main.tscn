@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[node name="Main" type="Node2D"]
+
+[node name="Baslik" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 160.0
+offset_right = 640.0
+offset_bottom = 200.0
+text = "Altın Kazık"
+horizontal_alignment = 1
