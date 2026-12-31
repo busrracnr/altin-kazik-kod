@@ -3,10 +3,17 @@ extends CanvasLayer
 ## Sunak / Ocak / Kıyra / Elit ödülü / Kervan / Kat sonu seçim ekranı. Kodla kurulur.
 ## kart_duzeni true ise seçenekler yan yana kart olur. Bütün seçenekler aynı görünür: seçimin
 ## Ak–Kara terazisine etkisi hiçbir renk, simge ya da sayıyla belli edilmez.
+## resim verilirse (son sahneleri) ekranı kaplar, yazı kutusu altta durur.
 ## goster(baslik, aciklama, secenekler) → kullanıcı seçince secildi(secenek) sinyali.
 
 signal secildi(secenek: Dictionary)
 
+const RESIM_BELIRME := 1.6
+## Resim bir süre tek başına izlenir, yazı kutusu sonra gelir.
+const RESIM_IZLEME := 2.4
+
+var _resim: TextureRect
+var _orta: CenterContainer
 var _kutu: PanelContainer
 var _baslik: Label
 var _aciklama: Label
@@ -22,10 +29,17 @@ func _ready() -> void:
 	karartma.color = Color(0, 0, 0, 0.55)
 	karartma.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(karartma)
+	_resim = TextureRect.new()
+	_resim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_resim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_resim.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_resim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_resim)
 
 	var orta := CenterContainer.new()
 	orta.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(orta)
+	_orta = orta
 
 	_kutu = PanelContainer.new()
 	_kutu.custom_minimum_size = Vector2(300, 0)
@@ -61,8 +75,22 @@ static func panel_stili(zemin := Color(0.09, 0.07, 0.06, 0.95), kenar := Color(0
 	return stil
 
 
-func goster(baslik: String, aciklama: String, secenekler: Array[Dictionary], kart_duzeni := false) -> void:
+func goster(baslik: String, aciklama: String, secenekler: Array[Dictionary], kart_duzeni := false, resim: Texture2D = null) -> void:
 	_secenekler = secenekler
+	_resim.texture = resim
+	_orta.anchor_top = 0.0 if resim == null else 0.7
+	_kutu.visible = true
+	_kutu.modulate.a = 1.0
+	_kutu.custom_minimum_size.x = 300.0 if resim == null else 520.0
+	if resim != null:
+		_resim.modulate = Color.BLACK
+		_kutu.visible = false
+		_kutu.modulate.a = 0.0
+		var t := create_tween()
+		t.tween_property(_resim, "modulate", Color.WHITE, RESIM_BELIRME)
+		t.tween_interval(RESIM_IZLEME)
+		t.tween_callback(_kutu.show)
+		t.tween_property(_kutu, "modulate:a", 1.0, 0.5)
 	_baslik.text = baslik
 	_aciklama.text = aciklama
 	_aciklama.visible = aciklama != ""

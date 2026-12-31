@@ -22,6 +22,8 @@ const SONLAR := {
 	"erlik": ["Kara Son", "\"Öyleyse otur yanıma.\" Kam, Erlik'in demir tahtının dibinde yeni bir ad aldı.\nYer altının kapısı kapandı. Yukarıda, Oba'da bir davul kendi kendine sustu."],
 }
 
+const SON_RESMI := "res://assets/sonlar/%s_son.png"
+
 ## Kara Kuş kamı Kat 3'e getiriyor (kus_yukselisi.gd açar).
 static var kusla_gelis := false
 
@@ -243,7 +245,7 @@ func _on_kat_bitti(atlar_ayakta: bool) -> void:
 func _son_goster(ad: String, ek := "") -> void:
 	var son: Array = SONLAR[ad]
 	_oyun_verisi().set_meta("son_gorulen_son", ad)
-	secim_paneli.goster(son[0], son[1] + ek, [{"kimlik": "son", "metin": "Oba'ya dön", "aciklama": "", "aktif": true, "terazi": 0}] as Array[Dictionary])
+	secim_paneli.goster(son[0], son[1] + ek, [{"kimlik": "son", "metin": "Oba'ya dön", "aciklama": "", "aktif": true, "terazi": 0}] as Array[Dictionary], false, load(SON_RESMI % ad))
 
 
 func _atlar_dustu() -> void:

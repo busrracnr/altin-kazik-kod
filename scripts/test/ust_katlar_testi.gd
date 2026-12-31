@@ -310,6 +310,9 @@ func bolum_kat3() -> void:
 		vur_gec()
 		return s.secim_paneli.acik_mi(), 40.0) and kurt_oldu[0], "yedi kardeş, sonra yedi kurt düşüyor")
 	_dogru(s.secim_paneli._baslik.text == "Ak Son", "teraziye göre son: " + s.secim_paneli._baslik.text)
+	_dogru(s.secim_paneli._resim.texture != null, "son sahnesinin resmi görünüyor")
+	for ad in s.SONLAR:
+		_dogru(ResourceLoader.exists(s.SON_RESMI % ad), "%s sonunun resmi var" % ad)
 	s.secim_paneli.sec(0)
 	_dogru(await sahne_acik("bozkir_haritasi.tscn") and v.devam_sahnesi() == "", "yolculuk Oba'da bitiyor, kayıt silindi")
 
