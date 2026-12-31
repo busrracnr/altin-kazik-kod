@@ -13,3 +13,10 @@ asset-kutuphanesi/uretilenler/
 asset-kutuphanesi/onizlemeler/
 # Bir pakette kalmış Godot 3 önbelleği
 asset-kutuphanesi/paketler/**/.import/
+
+# Hazır paketler (itch.io) herkese açık depoya konmaz
+asset-kutuphanesi/
+/docs/
+*.p12
+*.key
+*.mobileprovision
