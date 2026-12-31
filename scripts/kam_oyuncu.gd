@@ -92,6 +92,10 @@ var _efekt_kareleri: Array[SpriteFrames] = []
 var _gorsel_olcu := Vector2.ZERO
 
 
+const ADIM_ARASI := 34.0
+var _adim_yolu := 0.0
+
+
 func _enter_tree() -> void:
 	add_to_group("oyuncu")
 
@@ -248,6 +252,7 @@ func _process(delta: float) -> void:
 	_yakali_kalan = maxf(_yakali_kalan - delta, 0.0)
 	_kabus_kalan = maxf(_kabus_kalan - delta, 0.0)
 	_kanamayi_isle(delta)
+	_adim_sesi(delta)
 	_sondu_yazisi = maxf(_sondu_yazisi - delta, 0.0)
 	if _vurus_efekti > 0.0:
 		_vurus_efekti = maxf(_vurus_efekti - delta, 0.0)
@@ -297,6 +302,7 @@ func vur() -> int:
 		return 0
 	_vurus_kalan = vurus_bekleme
 	_vurus_efekti = 0.15
+	Ses.cal("savur")
 	var gecikme := _vurus_gorselini_oynat()
 	queue_redraw()
 	if gecikme <= 0.0:
@@ -329,6 +335,7 @@ func _vurusu_uygula() -> int:
 			_vurus_efekti_cikar(c)
 			isabet += 1
 	if isabet > 0:
+		Ses.cal("isabet")
 		vurus_isabet_etti.emit(isabet)
 	return isabet
 
@@ -365,6 +372,7 @@ func hasar_al(miktar: int, kaynak = null) -> void:
 	var veri := _oyun_verisi()
 	if veri != null and veri.has_method("nazar_engelledi_mi") and veri.nazar_engelledi_mi():
 		_yanip_son(Color(0.6, 0.9, 1.9))
+		Ses.cal("esya", 1.3)  # nazar boncuğu darbeyi tuttu
 		return
 	var kritikti := kritik_mi()
 	var kalan := 0
@@ -375,6 +383,7 @@ func hasar_al(miktar: int, kaynak = null) -> void:
 	if kalan > 0 and not kritikti and kritik_mi():
 		_dokunulmaz_kalan = maxf(_dokunulmaz_kalan, kritik_dokunulmazlik_suresi)
 	hasar_aldi.emit(miktar, kalan)
+	Ses.cal("yara")
 	_yanip_son()
 	_geri_it(kaynak)
 	if kalan <= 0:
@@ -449,6 +458,17 @@ func _kanamayi_isle(delta: float) -> void:
 		_yanip_son(Color(1.8, 0.5, 0.5))
 
 
+## Yürürken alınan yola göre adım sesi.
+func _adim_sesi(delta: float) -> void:
+	if olu or not visible or velocity.length() < 20.0:
+		_adim_yolu = ADIM_ARASI * 0.6  # durup kalkınca ilk adım gecikmesin
+		return
+	_adim_yolu += velocity.length() * delta
+	if _adim_yolu >= ADIM_ARASI:
+		_adim_yolu = 0.0
+		Ses.cal("adim")
+
+
 ## Dere her fizik karesinde bildirir. Suya giren kamın ateşi söner.
 func suda_ayarla(yeni: bool) -> void:
 	if yeni == suda:
@@ -492,6 +512,7 @@ func kut_topla(miktar: int = 1) -> void:
 	if veri != null and veri.has_method("kut_ekle"):
 		toplam = veri.kut_ekle(miktar)
 	kut_toplandi.emit(miktar, toplam)
+	Ses.cal("kut")
 
 
 ## Hasar kaynağından uzağa küçük bir itilme; duvarlara çarparsa durur.
@@ -739,6 +760,7 @@ func _ol() -> void:
 	if _guclenme != null and is_instance_valid(_guclenme):
 		_guclenme.queue_free()
 	olum_basladi.emit()
+	Ses.cal("kam_olum")
 	var e := SayfaEfekti.tek_sefer(self, SayfaEfekti.OLUM, _ayak_noktasi() + Vector2(0, 1), _boy(),
 			SayfaEfekti.Hiza.AYAK, false, 60)
 	if e == null:

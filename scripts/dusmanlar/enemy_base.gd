@@ -413,12 +413,18 @@ func hasar_ver(hedef: Node2D, taban: float) -> void:
 		hedef.hasar_al(maxi(roundi(miktar), 1), global_position)
 
 
+## İri düşman kalın, ufak düşman ince hırlar.
+func hirla() -> void:
+	Ses.cal("hirlama", clampf(1.3 - azami_can / 500.0, 0.6, 1.3))
+
+
 ## Saldırı anı: hedefe dön, attack oynat.
 func _saldiri_animasyonu(hedef: Node2D) -> void:
 	if animator == null or hedef == null:
 		return
 	animator.yone_bak(hedef.global_position - global_position)
 	animator.oyna("attack")
+	hirla()
 
 
 ## _yuz_sag (bakis_yonu) güncellenir; tek PNG görselde flip_h burada verilir.

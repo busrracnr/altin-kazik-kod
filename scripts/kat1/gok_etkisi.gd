@@ -172,7 +172,9 @@ func _isaretle() -> void:
 func _dusur(konum: Vector2, agac: Variant) -> void:
 	if ad == "Yıldırım":
 		_yildirim_ciz(konum)
+		Ses.cal("yildirim")
 	else:
+		Ses.cal("yere_vurus")
 		var p := _serit(PATLAMA, 11, 20.0, false)
 		p.position = to_local(konum) + Vector2(0, -26)
 		p.z_index = 50

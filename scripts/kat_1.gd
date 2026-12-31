@@ -206,6 +206,7 @@ func _on_oda_basladi(_sira: int, tip: int, ad: String) -> void:
 			metin += "  ·  yanına git, E'ye bas"
 		OdaYoneticisi.Tip.BOSS:
 			metin = _boss_sozu()
+			Ses.cal("boss_gel")
 	_mesaj_goster(metin, 2.2)
 	kamera.global_position = kam.global_position
 	kamera.reset_smoothing()
@@ -264,6 +265,7 @@ func _on_dusman_dogdu(d: EnemyBase) -> void:
 		d.faz_degisti.connect(func(_f: int) -> void: _mesaj_goster("Kıyand sana döndü! Ağacı arkana al.", 2.4))
 		d.boynuz_saplandi.connect(_mesaj_goster.bind("Boynuzu ağaca saplandı! Şimdi vur!", 2.0))
 		d.hucum_karsilandi.connect(_mesaj_goster.bind("Hücumu karşıladın!", 1.2))
+		d.boynuz_saplandi.connect(Ses.cal.bind("yere_vurus"))
 		d.ofkelendi.connect(_mesaj_goster.bind("Kıyand öfkelendi!", 1.8))
 
 
@@ -272,6 +274,8 @@ func _on_dusman_oldu(_d: Dusman) -> void:
 
 
 func _on_oda_temizlendi(_sira: int) -> void:
+	if oda_yoneticisi.oda_tipi() in [OdaYoneticisi.Tip.SAVAS, OdaYoneticisi.Tip.ELIT]:
+		Ses.cal("oda_temiz")
 	if oda_yoneticisi.oda_tipi() == OdaYoneticisi.Tip.SAVAS:
 		_mesaj_goster("Oda temizlendi! Yolunu seç." if oda_yoneticisi.komsular(oda_yoneticisi.konum).size() > 1 else "Oda temizlendi! Sağdaki kapı açıldı.", 2.4)
 	_durumu_guncelle()
@@ -356,6 +360,7 @@ func _on_kat_cikisi(ileri: bool) -> void:
 func _on_can_yenilendi(miktar: int, _kaynak: StringName) -> void:
 	if not is_inside_tree() or kam == null or kam.olu:
 		return
+	Ses.cal("can")
 	var l := Label.new()
 	l.name = "CanYazisi"
 	l.text = "+%d Can" % miktar

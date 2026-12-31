@@ -55,6 +55,7 @@ func _ayarla(yeni: bool) -> void:
 	_gorsel.visible = not yanik
 	_istem.visible = not yanik
 	degisti.emit()
+	Ses.cal("can" if yanik else "isik_son")
 
 
 func _process(delta: float) -> void:

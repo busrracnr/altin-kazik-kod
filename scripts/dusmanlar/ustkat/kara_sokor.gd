@@ -98,6 +98,7 @@ func _eli_kopar() -> void:
 	sersemlet(COKME)
 	soz.emit("Eli koptu, kafes yere düştü! Şimdi vur!")
 	el_koptu.emit()
+	Ses.cal("kafes")
 
 
 func durum_yazisi() -> String:

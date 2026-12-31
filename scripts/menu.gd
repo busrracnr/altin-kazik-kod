@@ -955,7 +955,8 @@ func _on_cikis_pressed() -> void:
 # ARKA PLAN MÜZİĞİ ENTEGRASYONU
 # -------------------------------------------------------------
 func _setup_menu_music() -> void:
-	if menu_muzik == null:
+	# Müziği MuzikYoneticisi zaten çalıyor; burada da başlarsa iki kopya üst üste biner.
+	if menu_muzik == null or get_node_or_null("/root/MuzikYoneticisi") != null:
 		return
 
 	menu_muzik.volume_db = -6.0

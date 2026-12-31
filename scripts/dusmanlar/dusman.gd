@@ -111,12 +111,17 @@ func _oldugunde() -> void:
 	queue_free()
 
 
+## Azami canı bu kadar olan düşman bosstur: ölürken kükrer.
+const DEV_CANI := 150
+
+
 func _ol() -> void:
 	olu = true
 	velocity = Vector2.ZERO
 	set_deferred("collision_layer", 0)
 	set_deferred("collision_mask", 0)
 	oldu.emit(self)
+	Ses.cal("boss_olum" if azami_can >= DEV_CANI else "dusman_olum")
 	_kut_dusur()
 	_oldugunde()
 

@@ -483,6 +483,7 @@ func terazi_durumu() -> String:
 func esya_ekle(ad: String) -> void:
 	esyalar.append(ad)
 	esya_kazanildi.emit(ad)
+	Ses.cal("esya")
 
 
 func esya_var_mi(ad: String) -> bool:
@@ -500,4 +501,5 @@ func yetenek_ekle(ad: String) -> bool:
 		return false
 	kazanilan_yetenekler.append(temiz)
 	yetenek_kazanildi.emit(temiz)
+	Ses.cal("esya")
 	return true

@@ -60,6 +60,7 @@ func hazirlaniyor_mu() -> bool:
 
 func hazirla(ad: String, sure: float, yaricap: float, hasar: float, yer: Variant = null, durum := "attack") -> void:
 	_haz = {"ad": ad, "kalan": sure, "toplam": sure, "yaricap": yaricap, "hasar": hasar, "yer": yer}
+	hirla()
 	var kam := hedef_oyuncu()
 	if animator != null:
 		if kam != null:
@@ -82,6 +83,8 @@ func _hazirligi_isle(delta: float) -> void:
 	if kam != null and h["hasar"] > 0.0 and icinde(kam.global_position, merkez, h["yaricap"]):
 		hasar_ver(kam, h["hasar"])
 		_vurdu(h["ad"], kam)
+	if azami_can >= DEV_CANI:
+		Ses.cal("yere_vurus")
 	_indi(h["ad"], merkez)
 
 

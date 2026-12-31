@@ -777,6 +777,7 @@ func _kapidan_gecildi(k: OdaKapisi) -> void:
 	if _geciliyor or not temiz:
 		return
 	_geciliyor = true
+	Ses.cal("kapi")
 	if oda_tipi() == Tip.BOSS:
 		kat_cikisi.emit.call_deferred(k.dal == 0)  # sahne değişimi fizik adımında yapılamaz
 		return

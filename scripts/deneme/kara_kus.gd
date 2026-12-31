@@ -89,6 +89,7 @@ func _draw() -> void:
 
 ## Gökten süzülüp hedefe konar.
 func _suzul(hedef: Vector2, sure: float) -> void:
+	Ses.cal("kus")
 	dondur(_gorsel, true)
 	position = hedef - Vector2(260.0, 0.0)
 	_yukseklik = GOK
@@ -114,6 +115,7 @@ func etkiles(kam: KamOyuncu) -> void:
 	if not bekliyor or kam.olu or kam.yakali_mi():
 		return
 	bekliyor = false
+	Ses.cal("kus")
 	_bindir(kam)
 	var t := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_property(self, "_yukseklik", GOK, 1.8)
