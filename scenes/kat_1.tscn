@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://scenes/arayuz/kat_hud.tscn" id="6_hud"]
 [ext_resource type="Texture2D" path="res://agac1.png" id="7_agac1"]
 [ext_resource type="Texture2D" path="res://agac3.png" id="8_agac3"]
-[ext_resource type="Texture2D" path="res://grass__water/grass__water_15.png" id="9_su"]
 [ext_resource type="Script" path="res://scripts/efektler/sus_nesnesi.gd" id="sus_kod"]
 [ext_resource type="SpriteFrames" path="res://assets/susler/goz_sus.tres" id="sus_goz"]
 [ext_resource type="SpriteFrames" path="res://assets/susler/kelebek_sus.tres" id="sus_kelebek"]
@@ -332,299 +331,225 @@ modulate = Color(0.15, 0.26, 0.3, 1)
 
 [node name="Su1" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(-20, 505)
-texture = ExtResource("9_su")
 
 [node name="Su2" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(12, 521)
-texture = ExtResource("9_su")
 
 [node name="Su3" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(44, 537)
-texture = ExtResource("9_su")
 
 [node name="Su4" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(76, 553)
-texture = ExtResource("9_su")
 
 [node name="Su5" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(172, 601)
-texture = ExtResource("9_su")
 
 [node name="Su6" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(204, 617)
-texture = ExtResource("9_su")
 
 [node name="Su7" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(236, 633)
-texture = ExtResource("9_su")
 
 [node name="Su8" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(268, 649)
-texture = ExtResource("9_su")
 
 [node name="Su9" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(300, 665)
-texture = ExtResource("9_su")
 
 [node name="Su10" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(-20, 537)
-texture = ExtResource("9_su")
 
 [node name="Su11" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(12, 553)
-texture = ExtResource("9_su")
 
 [node name="Su12" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(44, 569)
-texture = ExtResource("9_su")
 
 [node name="Su13" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(76, 585)
-texture = ExtResource("9_su")
 
 [node name="Su14" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(108, 601)
-texture = ExtResource("9_su")
 
 [node name="Su15" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(140, 617)
-texture = ExtResource("9_su")
 
 [node name="Su16" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(172, 633)
-texture = ExtResource("9_su")
 
 [node name="Su17" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(204, 649)
-texture = ExtResource("9_su")
 
 [node name="Su18" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(236, 665)
-texture = ExtResource("9_su")
 
 [node name="Su19" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(268, 681)
-texture = ExtResource("9_su")
 
 [node name="Su20" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(-20, 569)
-texture = ExtResource("9_su")
 
 [node name="Su21" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(12, 585)
-texture = ExtResource("9_su")
 
 [node name="Su22" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(44, 601)
-texture = ExtResource("9_su")
 
 [node name="Su23" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(76, 617)
-texture = ExtResource("9_su")
 
 [node name="Su24" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(108, 633)
-texture = ExtResource("9_su")
 
 [node name="Su25" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(140, 649)
-texture = ExtResource("9_su")
 
 [node name="Su26" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(172, 665)
-texture = ExtResource("9_su")
 
 [node name="Su27" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(204, 681)
-texture = ExtResource("9_su")
 
 [node name="Su28" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(-20, 601)
-texture = ExtResource("9_su")
 
 [node name="Su29" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(12, 617)
-texture = ExtResource("9_su")
 
 [node name="Su30" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(44, 633)
-texture = ExtResource("9_su")
 
 [node name="Su31" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(76, 649)
-texture = ExtResource("9_su")
 
 [node name="Su32" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(108, 665)
-texture = ExtResource("9_su")
 
 [node name="Su33" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(140, 681)
-texture = ExtResource("9_su")
 
 [node name="Su34" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(-20, 633)
-texture = ExtResource("9_su")
 
 [node name="Su35" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(12, 649)
-texture = ExtResource("9_su")
 
 [node name="Su36" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(44, 665)
-texture = ExtResource("9_su")
 
 [node name="Su37" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(76, 681)
-texture = ExtResource("9_su")
 
 [node name="Su38" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1202, 505)
-texture = ExtResource("9_su")
 
 [node name="Su39" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1170, 521)
-texture = ExtResource("9_su")
 
 [node name="Su40" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1138, 537)
-texture = ExtResource("9_su")
 
 [node name="Su41" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1106, 553)
-texture = ExtResource("9_su")
 
 [node name="Su42" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1010, 601)
-texture = ExtResource("9_su")
 
 [node name="Su43" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(978, 617)
-texture = ExtResource("9_su")
 
 [node name="Su44" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(946, 633)
-texture = ExtResource("9_su")
 
 [node name="Su45" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(914, 649)
-texture = ExtResource("9_su")
 
 [node name="Su46" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(882, 665)
-texture = ExtResource("9_su")
 
 [node name="Su47" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1202, 537)
-texture = ExtResource("9_su")
 
 [node name="Su48" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1170, 553)
-texture = ExtResource("9_su")
 
 [node name="Su49" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1138, 569)
-texture = ExtResource("9_su")
 
 [node name="Su50" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1106, 585)
-texture = ExtResource("9_su")
 
 [node name="Su51" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1074, 601)
-texture = ExtResource("9_su")
 
 [node name="Su52" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1042, 617)
-texture = ExtResource("9_su")
 
 [node name="Su53" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1010, 633)
-texture = ExtResource("9_su")
 
 [node name="Su54" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(978, 649)
-texture = ExtResource("9_su")
 
 [node name="Su55" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(946, 665)
-texture = ExtResource("9_su")
 
 [node name="Su56" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(914, 681)
-texture = ExtResource("9_su")
 
 [node name="Su57" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1202, 569)
-texture = ExtResource("9_su")
 
 [node name="Su58" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1170, 585)
-texture = ExtResource("9_su")
 
 [node name="Su59" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1138, 601)
-texture = ExtResource("9_su")
 
 [node name="Su60" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1106, 617)
-texture = ExtResource("9_su")
 
 [node name="Su61" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1074, 633)
-texture = ExtResource("9_su")
 
 [node name="Su62" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1042, 649)
-texture = ExtResource("9_su")
 
 [node name="Su63" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1010, 665)
-texture = ExtResource("9_su")
 
 [node name="Su64" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(978, 681)
-texture = ExtResource("9_su")
 
 [node name="Su65" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1202, 601)
-texture = ExtResource("9_su")
 
 [node name="Su66" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1170, 617)
-texture = ExtResource("9_su")
 
 [node name="Su67" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1138, 633)
-texture = ExtResource("9_su")
 
 [node name="Su68" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1106, 649)
-texture = ExtResource("9_su")
 
 [node name="Su69" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1074, 665)
-texture = ExtResource("9_su")
 
 [node name="Su70" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1042, 681)
-texture = ExtResource("9_su")
 
 [node name="Su71" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1202, 633)
-texture = ExtResource("9_su")
 
 [node name="Su72" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1170, 649)
-texture = ExtResource("9_su")
 
 [node name="Su73" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1138, 665)
-texture = ExtResource("9_su")
 
 [node name="Su74" type="Sprite2D" parent="Cevre/Nehir"]
 position = Vector2(1106, 681)
-texture = ExtResource("9_su")
 
 [node name="Kayinlar" type="Node2D" parent="Cevre"]
 visible = false

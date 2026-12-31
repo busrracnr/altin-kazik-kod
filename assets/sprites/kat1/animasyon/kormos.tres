@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/kat1/hareket/kormos_hareket.png" id="1_ohg3k"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y8dbk"]
+atlas = ExtResource("1_ohg3k")
+region = Rect2(57, 0, 52, 117)
+margin = Rect2(2, 0, 5, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vcn8x"]
+atlas = ExtResource("1_ohg3k")
+region = Rect2(109, 0, 53, 117)
+margin = Rect2(2, 0, 4, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_latii"]
+atlas = ExtResource("1_ohg3k")
+region = Rect2(162, 0, 56, 117)
+margin = Rect2(0, 0, 1, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uihxl"]
+atlas = ExtResource("1_ohg3k")
+region = Rect2(218, 0, 53, 117)
+margin = Rect2(2, 0, 4, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fl8fd"]
+atlas = ExtResource("1_ohg3k")
+region = Rect2(0, 0, 57, 117)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_faxfm"]
+atlas = ExtResource("1_ohg3k")
+region = Rect2(271, 0, 56, 117)
+margin = Rect2(0, 0, 1, 0)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y8dbk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vcn8x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_latii")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uihxl")
+}],
+"loop": 0,
+"name": &"attack_asagi",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fl8fd")
+}],
+"loop": 0,
+"name": &"hurt_asagi",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fl8fd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y8dbk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vcn8x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_latii")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uihxl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_faxfm")
+}],
+"loop": 1,
+"name": &"idle_asagi",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fl8fd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y8dbk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vcn8x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_latii")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uihxl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_faxfm")
+}],
+"loop": 1,
+"name": &"walk_asagi",
+"speed": 8.0
+}]
+metadata/ayak_piksel = 115
+metadata/boy_piksel = 98
+metadata/yonler = ["asagi"]

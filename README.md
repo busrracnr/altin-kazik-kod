@@ -1,8 +1,9 @@
-# Altın Kazık – kaynak kodu
+# Altın Kazık
 
 Türk mitolojisinden esinlenen 2D piksel roguelike. Godot 4.7, GDScript.
 
-Bu depoda yalnızca kod ve sahne dosyaları vardır. Görseller, sesler ve yazı tipleri lisansları
-nedeniyle eklenmedi; bu yüzden proje bu hâliyle çalışmaz.
+`project.godot` dosyasını Godot 4.7 ile aç, içe aktarma bitince çalıştır.
 
-Tüm hakları saklıdır.
+Hazır çizim paketleri ve menü müziği bu depoda yoktur; oyun müziksiz açılır.
+Bazı efektler [pixelfx](PIXELFX-LICENSE.txt) (MIT) ile üretilmiştir.
+Kodun ve çizimlerin tüm hakları saklıdır.

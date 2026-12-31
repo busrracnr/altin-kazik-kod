@@ -3,6 +3,8 @@ extends Node
 var oyuncu: AudioStreamPlayer
 
 func _ready() -> void:
+	if not ResourceLoader.exists("res://menu_arkaplan.ogg"):
+		return  # müzik bu depoda yok
 	oyuncu = AudioStreamPlayer.new()
 	oyuncu.stream = load("res://menu_arkaplan.ogg")
 	oyuncu.bus = "Master"
